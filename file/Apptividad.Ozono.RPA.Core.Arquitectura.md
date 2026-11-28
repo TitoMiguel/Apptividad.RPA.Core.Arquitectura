@@ -413,7 +413,7 @@ El Shell escribe `RUNNING`/`BUSY` mientras late y `STOPPED` al cerrarse. El proc
 
 #### 6.3.2 `RPA_MONITOR_ROOM_RPASHELL` — ciclo del latido (heartbeat) del Shell
 
-Esta tabla registra el latido del RPADroid Shell. Cada latido inserta una fila mediante `RPA_MONITOR_ROOM_RPASHELL_INSERT`, con el usuario, el equipo, la IP, la versión, la lista de servicios y una columna `STATUS`. El Command Center la consulta con `RPA_MONITOR_ROOM_RPASHELL_GET` (por estado), `_GET_PAGINATION` y `_GET_HISTORICAL`.
+Esta tabla registra el latido del RPADroid Shell. Cada latido inserta o actualiza una fila por `USERNAME` + `USERPC` mediante `RPA_MONITOR_ROOM_RPASHELL_INSERT`, con el usuario, el equipo, la IP, la versión, la lista de servicios y una columna `STATUS`. El Command Center la consulta con `RPA_MONITOR_ROOM_RPASHELL_GET` (por estado), `_GET_PAGINATION` y `_GET_HISTORICAL`.
 
 - **Valores persistidos observados:** `RUNNING` (Shell vivo) y `STOPPED` (Shell detenido).
 - **Naturaleza del ciclo:** es un registro por latido; el estado vigente de un Shell es el de su último latido. La sucesión de latidos refleja la vitalidad del proceso.
