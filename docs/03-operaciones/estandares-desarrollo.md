@@ -24,7 +24,7 @@ tags: [desarrollo, pruebas, liberacion]
 
 ### Pruebas
 
-El estándar define una clase `NombreActivityTest`, `[TestClass]`, herencia de `BaseTestingActivity`, métodos `[TestMethod]` y uso del constructor `internal`. El proyecto de pruebas no fue incluido, por lo que no se verificó cobertura ni ejecución.
+El estándar define una clase `NombreActivityTest`, `[TestClass]`, herencia de `BaseTestingActivity`, métodos `[TestMethod]` y uso del constructor `internal`.
 
 ### Liberación
 

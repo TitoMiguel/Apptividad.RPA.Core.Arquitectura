@@ -4,7 +4,7 @@ export default withMermaid({
   title: 'Arquitectura Core RPA',
   description: 'Documentación técnica del Core RPA de Apptividad (Modelo C4 + Diátaxis).',
   lang: 'es-CR',
-  // Ruta base para GitHub Pages de proyecto: https://titomiguel.github.io/Apptividad.RPA/
+  // Ruta base para GitHub Pages de proyecto: https://titomiguel.github.io/Apptividad.RPA.Core.Arquitectura/
   base: '/Apptividad.RPA.Core.Arquitectura/',
   srcDir: '.',
   cleanUrls: true,
@@ -62,8 +62,7 @@ export default withMermaid({
           { text: 'Operaciones WCF', link: '/02-referencia/operaciones-wcf' },
           { text: 'Procedimientos almacenados', link: '/02-referencia/procedimientos-almacenados' },
           { text: 'Workflows XAML', link: '/02-referencia/workflows-xaml' },
-          { text: 'Catálogo de Activities', link: '/02-referencia/catalogo-activities' },
-          { text: 'Trazabilidad de la evidencia', link: '/02-referencia/trazabilidad-fuentes' }
+          { text: 'Catálogo de Activities', link: '/02-referencia/catalogo-activities' }
         ]
       },
       {

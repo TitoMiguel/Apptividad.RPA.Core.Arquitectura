@@ -19,15 +19,16 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | Catálogo y estado de agentes | `RPA_BYID_GET` | Obtiene un agente por identificador. |
 | Catálogo y estado de agentes | `RPA_BYKEY_GET` | Obtiene entidad RPA por clave. |
 | Histórico, consulta y métricas | `RPA_GET_HISTORICAL` | Consulta histórico de agentes. |
-| Solicitudes y procesamiento | `RPA_INSERT` | Registra entidad/agente RPA. |
+| Solicitudes y procesamiento | `RPA_INSERT` | Registra entidad/agente RPA. No reactiva los estados finales `CLOSED` y `STOPPED`; solo vuelve a `RUNNING` una fila cerrada por inactividad cuando la misma instancia consulta la cola. |
 | Solicitudes y procesamiento | `RPA_ISPROCESSING` | Determina si un request continúa procesándose. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GETBYSTATUS` | Obtiene acciones por estado. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GETBYSTATUS` | Obtiene acciones por estado; registra `ATTENDEDDATE` en la primera búsqueda y `COMPLETEDDATE` al caducar la acción. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GET_LAST` | Obtiene, en modo de solo lectura, la última acción de cada usuario, equipo e `IdService` de las últimas horas, con su estado (`PENDING`, `COMPLETED` o `EXPIRED`). |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GET_HISTORICAL` | Consulta histórico de acciones. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_INSERT` | Registra acción remota. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_UPDATESTATUS` | Actualiza estado de acción. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET` | Consulta heartbeats/Shells. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_INSERT` | Registra acción remota y devuelve solo la fila insertada. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_UPDATESTATUS` | Actualiza estado de acción; registra `COMPLETEDDATE` al completarla o al terminarla con `WARNING`. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET` | Consulta heartbeats/Shells; marca `STOPPED` los Shells con heartbeat vencido según `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` y `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN`. |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_HISTORICAL` | Consulta histórico de heartbeats. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION` | Pagina Shells. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION` | Pagina Shells con el mismo criterio de caducidad que `RPA_MONITOR_ROOM_RPASHELL_GET`. |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_INSERT` | Inserta heartbeat/diagnóstico. |
 | Solicitudes y procesamiento | `RPA_PROCESSING_CLOSING` | Cierra procesamiento. |
 | Histórico, consulta y métricas | `RPA_REQUEST_COUNT_BY_SERVICEID` | Cuenta requests por servicio/estado. |
@@ -43,10 +44,10 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | Resultados | `RPA_RESULT_CLONE` | Clona resultado previo. |
 | Resultados | `RPA_RESULT_GET` | Obtiene resultado. |
 | Resultados | `RPA_RESULT_INSERT` | Inserta resultado. |
-| Catálogo y estado de agentes | `RPA_RUNNING_LIST_GET` | Lista agentes activos. |
+| Catálogo y estado de agentes | `RPA_RUNNING_LIST_GET` | Lista agentes activos sin reactivar los estados `CLOSED` y `STOPPED`. |
 | Versionado | `RPA_SHELL_VERSION_CHECK` | Valida versión disponible/activa. |
 | Versionado | `RPA_SHELL_VERSION_GET` | Obtiene detalle de versión. |
-| Versionado | `RPA_SHELL_VERSION_GET_PAGINATION` | Pagina versiones. |
+| Versionado | `RPA_SHELL_VERSION_GET_PAGINATION` | Pagina versiones sin devolver el contenido de los instaladores; el binario se descarga por `ROWID`. |
 | Versionado | `RPA_SHELL_VERSION_INSERT` | Registra paquete/versión. |
 | Versionado | `RPA_SHELL_VERSION_UPDATE` | Actualiza estado/metadatos de versión. |
 | Catálogo y estado de agentes | `RPA_STATUSBYNAME_UPDATE` | Actualiza estado por nombre. |

@@ -71,7 +71,7 @@ El ecosistema tiene dos planos:
 | Adaptadores externos | Selenium, UI Automation, correo, FTP, PDF, Excel | Interactuar con sistemas y recursos externos. | Protocolos/librerías. |
 | Observabilidad | Logs, correo, heartbeat, Monitor Room e históricos | Diagnóstico, alertas, control remoto y trazabilidad. | Eventos, tablas y archivos. |
 
-### Principios arquitectónicos observados
+### Principios arquitectónicos
 
 - **Desacoplamiento mediante cola durable:** TTY no controla directamente el navegador.
 - **Configuración sobre código:** gran parte del comportamiento se obtiene desde UDC y perfil de usuario.
@@ -102,6 +102,8 @@ flowchart TB
             UIA[Windows UI Automation]
             CERT[Certificado, lector y aplicaciones locales]
             FS[Carpetas, attachments y logs]
+            TASK[Tarea @RestartRPA + BAT de reinicio]
+            SUP[Supervisor externo]
         end
         EXTINT[Sitios y aplicaciones internas del cliente]
     end
@@ -119,6 +121,9 @@ flowchart TB
     AUTH <--> TTY
     SHELL <-->|WCF sobre red corporativa/VPN| WCF
     SHELL --> WF --> ACT
+    TASK -->|inicia y comprueba| SHELL
+    SHELL -->|inicia| SUP
+    SUP -->|ejecuta si el Shell no responde| TASK
     ACT --> EDGE
     ACT --> UIA
     UIA --> CERT
@@ -158,7 +163,7 @@ La ubicación de cada componente puede variar por cliente. La arquitectura funci
 | FTP | Servidor externo/cliente | Transferencia de archivos. | Red, credenciales y seguridad. |
 | Sitios internos de clientes | Cliente | Procesos propios. | Disponibilidad y cambios externos. |
 
-### Librerías de terceros observadas
+### Librerías de terceros
 
 | Librería | Función |
 |---|---|

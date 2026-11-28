@@ -1,6 +1,6 @@
 ---
 title: "Catálogo de operaciones WCF"
-description: "Referencia: las 41 operaciones del contrato IRPAService agrupadas por función."
+description: "Referencia: las 42 operaciones del contrato IRPAService agrupadas por función."
 category: "Referencia"
 c4Level: "Code"
 position: 4
@@ -42,6 +42,7 @@ tags: [referencia, wcf, irpaservice, operaciones]
 | Histórico, paginación y administración de cola | `GetRPARunningHistorical` | `RPARunningHistoricalResponse` | `RPARunningHistoricalRequest pRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAById` | `RPARunningResponse` | `RPAInfoRequest pRPAInfoRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorDetail` | `RPAMonitorResponse` | `RPAMonitorRequest pRPAMonitorRequest` |
+| Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomActionsLast` | `RPAMonitorRoomActionsResponse` | `—` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomActionsResponse` | `RPAMonitorRoomActionsResponse` | `RPAMonitorRoomActionsRequest vRPAMonitorRoomActionsRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomRPAShellResponse` | `RPAMonitorRoomRPAShellResponse` | `string Status` |
 | Monitoreo, heartbeat y control remoto | `GetRPARunning` | `RPARunningResponse` | `—` |

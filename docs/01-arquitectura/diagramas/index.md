@@ -61,7 +61,7 @@ Detalle en [Flujo end-to-end](/01-arquitectura/flujo-end-to-end).
 
 ## Máquina de estados del robot
 
-Transiciones confirmadas contra la implementación (`ConsultaCCSS_SM\Main.xaml`). Un error no fatal
+Transiciones de la implementación de los robots con máquina de estados (`ConsultaCCSS_SM\Main.xaml`). Un error no fatal
 en `GetWork` o `Process` va a `SetStatus` (registra el desenlace y continúa); solo el error fatal
 escala a `Recovery`.
 
@@ -86,7 +86,7 @@ Detalle en [Workflows y máquina de estados](/01-arquitectura/componentes/workfl
 
 ## Modelo de datos de la cola
 
-Relación entre las tablas confirmadas por DDL. `RPA_TO_PROCESS` es la cola; `RPA_PROCESSING` evita
+Relación entre las tablas definidas en el DDL. `RPA_TO_PROCESS` es la cola; `RPA_PROCESSING` evita
 la doble toma; `RPA_RESULT` guarda el desenlace.
 
 ```mermaid

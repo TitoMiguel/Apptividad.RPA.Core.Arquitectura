@@ -1,6 +1,6 @@
 ---
 title: "Persistencia y cola de solicitudes"
-description: "Referencia: modelo de datos confirmado (RPA_REQUEST, RPA_RESULT, RPA_TO_PROCESS, RPA_PROCESSING, RPA), algoritmo de selección y contexto de ejecución."
+description: "Referencia: modelo de datos (RPA_REQUEST, RPA_RESULT, RPA_TO_PROCESS, RPA_PROCESSING, RPA), algoritmo de selección y contexto de ejecución."
 category: "Referencia"
 c4Level: "Code"
 position: 2
@@ -122,7 +122,7 @@ Para evitar duplicados, el consumidor debe usar un `RequestId` estable y el Core
 
 ## Modelo de datos y contexto de ejecución
 
-| Objeto | Papel | Datos observados |
+| Objeto | Papel | Datos principales |
 |---|---|---|
 | `RPAMessage` | Contexto mutable del workflow/tarea | RPAInfo, éxito, mensajes, step, debug, retries, timeout, keep-alive, cancelación, progreso y navegador. |
 | `RPAInfoRequest` | DTO interno de solicitud | RowId, RequestId, IdService, prioridad, estado, XMLRequest, XMLResponse, XmlResult, ExtendedProperty, usuario y tiempos. |

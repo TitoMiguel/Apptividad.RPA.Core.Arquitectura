@@ -105,8 +105,8 @@ Cada ciclo se sustenta en la estructura (DDL) de su tabla, en los procedimientos
 La tabla `RPA` registra cada instancia de robot por nombre (`RPA_NAME`). Su estado reside en la columna `STATUS`.
 
 - **Valores persistidos:** `RUNNING` (instancia activa y disponible), `BUSY` (instancia activa procesando una solicitud), `CLOSED` (cerrada) y `STOPPED` (detenida). Los cuatro son valores vigentes y en uso.
-- **Quién lo escribe:** el estado lo mantiene el Shell mediante `RPA_INSERT`, que opera como *upsert* (alta o actualización por nombre). Lo invoca `RPAHeartBeat.InsertRPAStatusByName` desde dos orígenes: el hilo de latido del Shell (`RPADroid.RPAMonitorRoomRequestTask`, cada `HeartBeatTimeOut`, con un mínimo de 30 s) y `UpdateProgressRPATask`, que se ejecuta en cada actividad del workflow. El procedimiento `RPA_STATUSBYNAME_UPDATE` existe en el código pero no tiene invocadores. Las consultas de disponibilidad usan `RPA_RUNNING_LIST_GET`.
-- **`BUSY` — instancia ocupada (estado vigente y en uso):** mientras la instancia tiene una solicitud asignada, `UpdateProgressRPATask` (clase `RPAUtils`) escribe `BUSY` en `dbo.RPA` a través de `RPA_INSERT`, en cada actividad del workflow; al quedar libre, el latido vuelve a `RUNNING`. Es un estado funcional del ciclo de la instancia: la verificación de disponibilidad previa al encolado considera disponibles tanto `RUNNING` como `BUSY` (UDC `RPA_STATUS_AVAILABLE`, por defecto `RUNNING,BUSY`), y el monitoreo por Shell lista las instancias en `RUNNING` o `BUSY`. Que un muestreo puntual capte `BUSY` depende de cuántas instancias estén procesando en ese instante.
+- **Quién lo escribe:** el estado lo mantiene el Shell mediante `RPA_INSERT`, que opera como *upsert* (alta o actualización por nombre). Lo invoca `RPAHeartBeat.InsertRPAStatusByName` desde dos orígenes: el hilo de latido del Shell (`RPADroid.RPAMonitorRoomRequestTask`, cada `RPA_MONITOR_ROOM_HEARTBEAT_INTERVAL` segundos, 10 de forma predeterminada) y `UpdateProgressRPATask`, que se ejecuta en cada actividad del workflow. El procedimiento `RPA_STATUSBYNAME_UPDATE` existe en el código pero no tiene invocadores. Las consultas de disponibilidad usan `RPA_RUNNING_LIST_GET`.
+- **`BUSY` — instancia ocupada (estado vigente y en uso):** desde la versión 3.1.0.1, la instancia escribe `BUSY` en `dbo.RPA` a través de `RPA_INSERT` en el momento en que toma una solicitud y `RUNNING` cuando la libera (clase `RPAUtils`; desde la versión 3.1.0.2, `RPAInstanceWorker`). Mientras la atiende, renueva el aviso cada `HeartBeatTimeOut / 2` segundos, y `UpdateProgressRPATask` (clase `RPAUtils`) lo refresca en cada actividad del workflow. Es un estado funcional del ciclo de la instancia: la verificación de disponibilidad previa al encolado considera disponibles tanto `RUNNING` como `BUSY` (UDC `RPA_STATUS_AVAILABLE`, por defecto `RUNNING,BUSY`), y el monitoreo por Shell lista las instancias en `RUNNING` o `BUSY`. Que un muestreo puntual capte `BUSY` depende de cuántas instancias estén procesando en ese instante.
 - **Estado calculado (no persistido):** la capa de monitoreo deriva en memoria un estado de presentación (`STARTING`, `RUNNING`, `WARNING`, `CLOSED`) combinando `STATUS` con la antigüedad de `LAST_SEARCH_TO_PROCESS` frente al umbral del UDC `VALIDATE_SECONDS_TO_SHELL_RUN`. Estos valores **no se guardan** en la columna: `WARNING` solo existe como valor calculado, mientras que `STARTING` es además el estado inicial que `RPA_INSERT` asigna en el primer alta (transitorio; pasa a `RUNNING` en el siguiente latido).
 
 ```mermaid
@@ -116,9 +116,9 @@ stateDiagram-v2
     BUSY --> RUNNING: termina la solicitud
     RUNNING --> STOPPED: el Shell reporta detención
     BUSY --> STOPPED: el Shell se detiene
-    STOPPED --> RUNNING: el Shell reanuda actividad
-    RUNNING --> CLOSED: la instancia se cierra
-    CLOSED --> [*]
+    RUNNING --> CLOSED: inactividad mayor que VALIDATE_SECONDS_TO_SHELL_RUN
+    CLOSED --> RUNNING: la misma instancia vuelve a buscar trabajo
+    STOPPED --> [*]
     note right of RUNNING
       RUNNING / BUSY / CLOSED / STOPPED se
       persisten en RPA.STATUS. WARNING solo lo
@@ -129,19 +129,21 @@ stateDiagram-v2
 
 El Shell escribe `RUNNING`/`BUSY` mientras late y `STOPPED` al cerrarse. El procedimiento `RPA_INSERT` es un *upsert* por nombre que, además de fijar `STATUS`, actualiza `LAST_SEARCH_TO_PROCESS = GETDATE()` (la marca de actividad o *keepalive*); en el primer alta de una instancia asigna `STATUS = 'STARTING'` por defecto. El mismo procedimiento realiza mantenimiento de estado: marca `CLOSED` las instancias cuyo último sondeo superó el umbral del UDC `VALIDATE_SECONDS_TO_SHELL_RUN` y `RUNNING` las recientes. Por tanto, `CLOSED` es tanto un valor persistido (por ese mantenimiento) como un valor que el monitoreo puede rederivar.
 
+Desde la versión 3.1.0.1, `RPA_INSERT`, `RPA_RUNNING_LIST_GET` y el disparador `TRG_RPA` no reactivan los estados finales: `STOPPED` y `CLOSED` solo cambian cuando el Shell los actualiza de forma explícita, y el disparador tampoco reactiva `BUSY` al registrar una instancia nueva. La única excepción es una fila cerrada por inactividad, que vuelve a `RUNNING` cuando la misma instancia consulta de nuevo la cola. Cada instancia se registra con el nombre de la sesión del Shell, de modo que una sesión nueva crea sus propias filas.
+
 #### `RPA_MONITOR_ROOM_RPASHELL` — ciclo del latido (heartbeat) del Shell
 
 Esta tabla registra el latido del RPADroid Shell. Cada latido inserta o actualiza una fila por `USERNAME` + `USERPC` mediante `RPA_MONITOR_ROOM_RPASHELL_INSERT`, con el usuario, el equipo, la IP, la versión, la lista de servicios y una columna `STATUS`. El Command Center la consulta con `RPA_MONITOR_ROOM_RPASHELL_GET` (por estado), `_GET_PAGINATION` y `_GET_HISTORICAL`.
 
-- **Valores persistidos observados:** `RUNNING` (Shell vivo) y `STOPPED` (Shell detenido).
+- **Valores persistidos:** `RUNNING` (Shell vivo) y `STOPPED` (Shell detenido).
 - **Naturaleza del ciclo:** es un registro por latido; el estado vigente de un Shell es el de su último latido.
-- **Caducidad automática (confirmada):** la consulta de paginación del Command Center (`RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION`) marca `STOPPED` los Shells cuyo último latido superó el tiempo de espera del UDC `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` (por defecto 30 s). El estado `STOPPED` no requiere un latido explícito de detención: se deriva por caducidad del latido.
+- **Caducidad automática:** las consultas del Command Center (`RPA_MONITOR_ROOM_RPASHELL_GET` y `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION`) marcan `STOPPED` los Shells cuyo último latido superó el tiempo de espera del UDC `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` (por defecto 30 s) más el margen del UDC `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN` (40 s si el UDC no existe). El estado `STOPPED` no requiere un latido explícito de detención: se deriva por caducidad del latido. Además, el cierre del Shell registra un solo `STOPPED`.
 - **Advertencia de nomenclatura:** `RUNNING`/`STOPPED` coinciden en nombre con los de la tabla `RPA`, pero pertenecen a un ciclo distinto. Aquí describen la vitalidad del **proceso Shell**; en `RPA` describen el estado del **agente lógico**. No deben tratarse como el mismo estado.
 
 ```mermaid
 stateDiagram-v2
     [*] --> RUNNING: RPA_MONITOR_ROOM_RPASHELL_INSERT (latido con Shell vivo)
-    RUNNING --> STOPPED: latido caduca (RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT) o cierre del Shell
+    RUNNING --> STOPPED: latido caduca (HEARTBEAT_TIMEOUT + EXTRA_MARGIN) o cierre del Shell
     STOPPED --> RUNNING: nuevo latido con Shell vivo
 ```
 
@@ -149,7 +151,7 @@ stateDiagram-v2
 
 `RPA_REQUEST` es el registro maestro e histórico de cada solicitud. Su estado combina la columna de texto `STATUS_ROW` con la bandera booleana `PROCESSING`.
 
-- **Valores de `STATUS_ROW` observados:** `WAITING_TO_PROCESS` (registrada), `PROCESSING` (en atención), `COMPLETE` (cerrada) y `CANCELED FROM RPA COMMAND CENTER BY <usuario>` (cancelada manualmente).
+- **Valores de `STATUS_ROW`:** `WAITING_TO_PROCESS` (registrada), `PROCESSING` (en atención), `COMPLETE` (cerrada) y `CANCELED FROM RPA COMMAND CENTER BY <usuario>` (cancelada manualmente).
 - **Transiciones y procedimientos:** `RPA_REQUEST_INSERT` crea la solicitud en `WAITING_TO_PROCESS`; la asignación la lleva a `PROCESSING`; `RPA_PROCESSING_CLOSING` la cierra en `COMPLETE`. `RPA_REQUEST_RELEASE` y `RPA_REQUEST_REACTIVATE` devuelven a la cola las solicitudes retenidas.
 - **Desenlace separado del estado:** la solicitud se cierra como `COMPLETE` con independencia del resultado del robot. El éxito o el error se guardan en `RPA_RESULT` (`ISSUCCESSFUL`, `USERMESSAGE`, `TECHNICALMESSAGE`), no en `STATUS_ROW`.
 - **`PROCESSING` como bandera operativa:** es independiente de `STATUS_ROW` y sirve como control de toma. En operación puede quedar desincronizada; por ello el estado funcional debe leerse de `STATUS_ROW`.
@@ -176,7 +178,7 @@ stateDiagram-v2
 
 - **Alta en la cola:** el trigger `TRG_RPA_REQUEST` copia cada solicitud nueva con `PROCESSING = 0` y `STATUS_ROW = 'WAITING_TO_PROCESS'`.
 - **Toma:** `RPA_TO_PROCESS_GET` selecciona la siguiente fila y la marca `PROCESSING = 1` / `STATUS_ROW = 'PROCESSING'`. Al cerrar, `RPA_PROCESSING_CLOSING` elimina la fila de la cola.
-- **Valores observados:** `WAITING_TO_PROCESS` y `PROCESSING`. En una base se observaron filas `COMPLETE` retenidas en la cola (política de purga distinta) y, en otras, filas atascadas en `PROCESSING` sin instancia activa que las drene. Son anomalías operativas, no estados adicionales del ciclo.
+- **Valores:** `WAITING_TO_PROCESS` y `PROCESSING`. Las filas `COMPLETE` retenidas en la cola por la política de purga de cada base y las filas atascadas en `PROCESSING` sin una instancia activa que las drene son anomalías operativas, no estados adicionales del ciclo.
 
 ```mermaid
 stateDiagram-v2

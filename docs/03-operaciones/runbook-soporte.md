@@ -71,3 +71,8 @@ flowchart TD
 | Resultado vacío | Mapeo `_RPA_RESPONSE`, selector o extracción. | Revisar HTML y UDC. |
 | Attachments faltantes | Tipo, extensión, tamaño, ruta o modelo. | Validar request y helper. |
 | Correo no enviado | SMTP, TLS, credenciales, puerto o frecuencia. | Probar configuración. |
+| El Shell no vuelve a iniciarse | Marca de mantenimiento presente (resultado 9 de la tarea) o tarea deshabilitada. | Ejecutar `@ResumeRPAShell.bat` si el mantenimiento terminó. |
+| La tarea de reinicio termina con 5, 6 o 7 | Credenciales rechazadas, servicio de autenticación no disponible, límite de RPA activos o falla al abrir la sesión del Shell. | Revisar la línea `ExitCode=` del log del Shell. |
+| El Command Center marca detenido un Shell activo | Heartbeat más lento que `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` más `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN`. | Revisar los UDC del heartbeat y la red. |
+| Una acción remota queda en `WARNING` | Se agotaron los intentos de `RPA_MONITOR_ROOM_ACTION_RETRY`. | Revisar el motivo en `EXTENDEDPROPERTY` de la acción. |
+| El Shell se reinicia solo | Supervisor externo: el Shell terminó sin cierre ordenado o dejó de actualizar su latido. | Revisar `RPASupervisor.log` y el log del Shell. |

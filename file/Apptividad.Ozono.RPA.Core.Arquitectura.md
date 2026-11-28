@@ -1,13 +1,11 @@
 <a id="inicio"></a>
+
 # Arquitectura técnica integral del Core RPA de Apptividad
 
-**Compendio profesional de arquitectura, ejecución, integración, configuración, operación, soporte y extensibilidad**
+**Compendio profesional de arquitectura, ejecución, integración, configuración, operación, soporte y extensibilidad.**
 
-- **Fecha de consolidación:** 30 de junio de 2026
-- **Última revisión técnica:** 14 de septiembre de 2026
 - **Alcance:** Core RPA de Apptividad, integración TimeToYes, RPAService, RPADroid Shell, workflows XAML/Windows Workflow Foundation, Activities, persistencia, monitoreo y dependencias externas.
 - **Formato:** Markdown estándar con diagramas Mermaid.
-- **Base de la arquitectura:** la capa de persistencia y la selección de trabajo corresponden al esquema (DDL) de las tablas y a los procedimientos almacenados. El flujo integral opera de extremo a extremo, como ilustra una solicitud de análisis atendida por el RPA `CIC_AUTORIZACIONES` con resultado exitoso.
 - **Tratamiento de seguridad:** se omiten o generalizan credenciales, PIN, service keys, direcciones internas, rutas compartidas específicas de clientes y valores operativos sensibles.
 
 > **Nota de nomenclatura:** la documentación interna utiliza con frecuencia **WWF** para *Windows Workflow Foundation*. Microsoft suele abreviar esta tecnología como **WF**. En este documento ambas siglas se refieren a `System.Activities` y a los workflows declarados en XAML.
@@ -33,41 +31,41 @@ El procesamiento es **asincrónico en el plano de ejecución**: la solicitud se 
 
 ## Tabla de contenido
 
-- [1. Objetivo, alcance y límites](#1-objetivo-alcance-y-limites)
-- [2. Fuentes analizadas y nivel de evidencia](#2-fuentes-analizadas-y-nivel-de-evidencia)
-- [3. Glosario tecnológico y separación de responsabilidades](#3-glosario-tecnologico-y-separacion-de-responsabilidades)
-- [4. Vista de contexto y arquitectura por capas](#4-vista-de-contexto-y-arquitectura-por-capas)
-- [5. Inventario de la solución y componentes de código](#5-inventario-de-la-solucion-y-componentes-de-codigo)
-- [6. Flujo end-to-end de una solicitud RPA](#6-flujo-end-to-end-de-una-solicitud-rpa)
-- [7. Capa TimeToYes y RPAIntegrationCommand](#7-capa-timetoyes-y-rpaintegrationcommand)
-- [8. Capa WCF: contratos, implementación, proxy y API](#8-capa-wcf-contratos-implementacion-proxy-y-api)
-- [9. Persistencia, cola y procedimientos almacenados](#9-persistencia-cola-y-procedimientos-almacenados)
-- [10. RPADroid Shell y gestor de tareas](#10-rpadroid-shell-y-gestor-de-tareas)
-- [11. Windows Workflow Foundation, XAML y máquinas de estados](#11-windows-workflow-foundation-xaml-y-maquinas-de-estados)
-- [12. Framework de Activities del Core](#12-framework-de-activities-del-core)
-- [13. Automatización web y ciclo de vida del navegador](#13-automatizacion-web-y-ciclo-de-vida-del-navegador)
-- [14. Modelo de datos y contexto de ejecución](#14-modelo-de-datos-y-contexto-de-ejecucion)
-- [15. Configuración UDC](#15-configuracion-udc)
-- [16. Attachments, documentos, PDF, Excel y archivos](#16-attachments-documentos-pdf-excel-y-archivos)
-- [17. Captcha y aprovisionamiento](#17-captcha-y-aprovisionamiento)
-- [18. Certificados, firma digital y Agente GAUDI](#18-certificados-firma-digital-y-agente-gaudi)
-- [19. Monitoreo, logs, heartbeat y Command Center](#19-monitoreo-logs-heartbeat-y-command-center)
-- [20. Errores, resiliencia, reintentos y recuperación](#20-errores-resiliencia-reintentos-y-recuperacion)
-- [21. Seguridad](#21-seguridad)
-- [22. Despliegue, instalación, actualización y compatibilidad](#22-despliegue-instalacion-actualizacion-y-compatibilidad)
-- [23. Rendimiento, concurrencia, capacidad y escalabilidad](#23-rendimiento-concurrencia-capacidad-y-escalabilidad)
-- [24. Sistemas de terceros y dependencias](#24-sistemas-de-terceros-y-dependencias)
-- [25. Estándares de desarrollo, pruebas y liberación](#25-estandares-de-desarrollo-pruebas-y-liberacion)
-- [26. Flujos de referencia incluidos en el paquete](#26-flujos-de-referencia-incluidos-en-el-paquete)
-- [27. Runbook de soporte y diagnóstico](#27-runbook-de-soporte-y-diagnostico)
-- [28. Riesgos, deuda técnica y vacíos documentales](#28-riesgos-deuda-tecnica-y-vacios-documentales)
+- [1. Objetivo y alcance](#1-objetivo-y-alcance)
+- [2. Glosario tecnológico y separación de responsabilidades](#2-glosario-tecnologico-y-separacion-de-responsabilidades)
+- [3. Vista de contexto y arquitectura por capas](#3-vista-de-contexto-y-arquitectura-por-capas)
+- [4. Inventario de la solución y componentes de código](#4-inventario-de-la-solucion-y-componentes-de-codigo)
+- [5. Flujo end-to-end de una solicitud RPA](#5-flujo-end-to-end-de-una-solicitud-rpa)
+- [6. Capa TimeToYes y RPAIntegrationCommand](#6-capa-timetoyes-y-rpaintegrationcommand)
+- [7. Capa WCF: contratos, implementación, proxy y API](#7-capa-wcf-contratos-implementacion-proxy-y-api)
+- [8. Persistencia, cola y procedimientos almacenados](#8-persistencia-cola-y-procedimientos-almacenados)
+- [9. RPADroid Shell y gestor de tareas](#9-rpadroid-shell-y-gestor-de-tareas)
+- [10. Windows Workflow Foundation, XAML y máquinas de estados](#10-windows-workflow-foundation-xaml-y-maquinas-de-estados)
+- [11. Framework de Activities del Core](#11-framework-de-activities-del-core)
+- [12. Automatización web y ciclo de vida del navegador](#12-automatizacion-web-y-ciclo-de-vida-del-navegador)
+- [13. Modelo de datos y contexto de ejecución](#13-modelo-de-datos-y-contexto-de-ejecucion)
+- [14. Configuración UDC](#14-configuracion-udc)
+- [15. Attachments, documentos, PDF, Excel y archivos](#15-attachments-documentos-pdf-excel-y-archivos)
+- [16. Captcha y aprovisionamiento](#16-captcha-y-aprovisionamiento)
+- [17. Certificados, firma digital y Agente GAUDI](#17-certificados-firma-digital-y-agente-gaudi)
+- [18. Monitoreo, logs, heartbeat y Command Center](#18-monitoreo-logs-heartbeat-y-command-center)
+- [19. Errores, resiliencia, reintentos y recuperación](#19-errores-resiliencia-reintentos-y-recuperacion)
+- [20. Seguridad](#20-seguridad)
+- [21. Despliegue, instalación, actualización y compatibilidad](#21-despliegue-instalacion-actualizacion-y-compatibilidad)
+- [22. Rendimiento, concurrencia, capacidad y escalabilidad](#22-rendimiento-concurrencia-capacidad-y-escalabilidad)
+- [23. Sistemas de terceros y dependencias](#23-sistemas-de-terceros-y-dependencias)
+- [24. Estándares de desarrollo, pruebas y liberación](#24-estandares-de-desarrollo-pruebas-y-liberacion)
+- [25. Flujos de referencia incluidos en el paquete](#25-flujos-de-referencia-incluidos-en-el-paquete)
+- [26. Runbook de soporte y diagnóstico](#26-runbook-de-soporte-y-diagnostico)
+- [27. Riesgos y deuda técnica](#27-riesgos-y-deuda-tecnica)
 - [A. Catálogo de operaciones WCF](#a-catalogo-de-operaciones-wcf)
 - [B. Catálogo de procedimientos almacenados](#b-catalogo-de-procedimientos-almacenados)
 - [C. Inventario de workflows XAML](#c-inventario-de-workflows-xaml)
 - [D. Catálogo completo de Activities](#d-catalogo-completo-de-activities)
 
-<a id="1-objetivo-alcance-y-limites"></a>
-## 1. Objetivo, alcance y límites
+<a id="1-objetivo-y-alcance"></a>
+
+## 1. Objetivo y alcance
 
 El objetivo es explicar de forma integral cómo está construido y cómo opera el Core RPA de Apptividad, desde la invocación en un modelo TTY hasta la ejecución del robot, la interacción con aplicaciones externas, la persistencia del resultado y el monitoreo operativo.
 
@@ -77,46 +75,16 @@ El alcance incluye:
 - Diferencia entre lenguaje, runtime, framework, protocolos, formatos y librerías.
 - Contratos WCF y flujo de servicios.
 - Cola de solicitudes, persistencia y procedimientos almacenados.
-- RPADroid Shell, administración de sesiones, tareas, heartbeat y comandos remotos.
+- RPADroid Shell, administración de sesiones, tareas, heartbeat, comandos remotos, recuperación automática y supervisión.
 - Workflows XAML, máquina de estados y Activities personalizadas.
 - Configuración mediante UDC, seguridad, roles y perfiles de usuario.
 - Automatización web con Edge/Selenium y automatización de escritorio con UI Automation.
 - Archivos, attachments, PDF, Excel, correo, captcha, certificados y firma digital.
 - Instalación, compatibilidad, soporte, observabilidad, rendimiento y riesgos.
 
-Límites de la evidencia:
-- La estructura de proyectos, el DDL de las tablas y el código de los procedimientos almacenados constituyen la base confirmada de esta arquitectura.
-- Algunas versiones exactas de paquetes y ciertas opciones de compilación no se documentan en este archivo por no ser relevantes para la arquitectura.
-- El proyecto de pruebas (`TestingActivities`) no forma parte del alcance revisado, por lo que la cobertura de pruebas no se verificó.
-- Existen referencias históricas a Internet Explorer y a componentes Droid legados; el código vigente utiliza principalmente Edge/Selenium y RPADroid Shell.
-- Las afirmaciones calificadas como **inferencia** se derivan del código y de la combinación de fuentes, no de un contrato formal completo.
+<a id="2-glosario-tecnologico-y-separacion-de-responsabilidades"></a>
 
-<a id="2-fuentes-analizadas-y-nivel-de-evidencia"></a>
-## 2. Fuentes analizadas y nivel de evidencia
-
-| Nivel | Significado | Aplicación |
-|---|---|---|
-| **Confirmado por código** | Existe implementación observable en el código base. | Clases, métodos, argumentos, estados, llamadas, procedimientos y dependencias. |
-| **Confirmado por documentación técnica** | Está descrito en la documentación técnica de la plataforma. | Requisitos, instalación, operación, convenciones y procesos. |
-| **Inferencia técnica controlada** | Se deduce de nombres, llamadas y flujo. | Propósito de entidades no incluidas, hosting y clasificación arquitectónica. |
-
-Resumen cuantitativo del código base:
-
-| Métrica | Valor |
-|---|---:|
-| Archivos C# analizados | 180 |
-| Líneas C# aproximadas | 50,143 |
-| Workflows XAML analizados | 44 |
-| Líneas XAML aproximadas | 190,740 |
-| WebActivities encontradas | 31 |
-| UtilsActivities encontradas | 37 |
-| Operaciones del contrato WCF interno | 41 |
-| Procedimientos almacenados invocados desde `RpaProcess` | 39 |
-
-La estructura de las tablas `RPA_REQUEST`, `RPA_RESULT`, `RPA_TO_PROCESS`, `RPA_PROCESSING` y `RPA` corresponde al esquema (DDL) de la base de datos. La lógica de selección de trabajo se implementa en los procedimientos `RPA_TO_PROCESS_GET` y `RPA_TO_PROCESS_GET_ASYNC`.
-
-<a id="3-glosario-tecnologico-y-separacion-de-responsabilidades"></a>
-## 3. Glosario tecnológico y separación de responsabilidades
+## 2. Glosario tecnológico y separación de responsabilidades
 
 | Tecnología o concepto | Qué es | Papel en el Core | Qué no es |
 |---|---|---|---|
@@ -135,10 +103,11 @@ La estructura de las tablas `RPA_REQUEST`, `RPA_RESULT`, `RPA_TO_PROCESS`, `RPA_
 | XML/XPath/XSLT | Formatos y lenguajes de transformación/consulta. | Representan request, response, resultado, propiedades y validaciones. | No son una base de datos. |
 | Regex | Expresiones regulares. | Localizan contenido, errores, nombres de archivos y condiciones. | No sustituyen selectores estables cuando estos existen. |
 
-<a id="4-vista-de-contexto-y-arquitectura-por-capas"></a>
-## 4. Vista de contexto y arquitectura por capas
+<a id="3-vista-de-contexto-y-arquitectura-por-capas"></a>
 
-### 4.1 Diagrama de contexto
+## 3. Vista de contexto y arquitectura por capas
+
+### 3.1 Diagrama de contexto
 
 ```mermaid
 flowchart LR
@@ -164,7 +133,7 @@ El ecosistema tiene dos planos:
 1. **Plano de control y datos:** TTY, RPAService, base de datos, seguridad y monitoreo.
 2. **Plano de ejecución:** RPADroid Shell, runtime WWF, workflows, Activities, navegador y aplicaciones externas.
 
-### 4.2 Arquitectura por capas
+### 3.2 Arquitectura por capas
 
 | Capa | Componentes | Responsabilidad | Acoplamiento |
 |---|---|---|---|
@@ -179,7 +148,7 @@ El ecosistema tiene dos planos:
 | Adaptadores externos | Selenium, UI Automation, correo, FTP, PDF, Excel | Interactuar con sistemas y recursos externos. | Protocolos/librerías. |
 | Observabilidad | Logs, correo, heartbeat, Monitor Room e históricos | Diagnóstico, alertas, control remoto y trazabilidad. | Eventos, tablas y archivos. |
 
-### 4.3 Principios arquitectónicos observados
+### 3.3 Principios arquitectónicos
 
 - **Desacoplamiento mediante cola durable:** TTY no controla directamente el navegador.
 - **Configuración sobre código:** gran parte del comportamiento se obtiene desde UDC y perfil de usuario.
@@ -189,9 +158,9 @@ El ecosistema tiene dos planos:
 - **Recuperación explícita:** los workflows modernos contienen un estado `Recovery` y políticas de reintento.
 - **Compatibilidad progresiva:** conviven soporte actual Edge/Selenium y componentes heredados IE/MSHTML.
 
-<a id="5-inventario-de-la-solucion-y-componentes-de-codigo"></a>
+<a id="4-inventario-de-la-solucion-y-componentes-de-codigo"></a>
 
-### 4.4 Topología física y fronteras de confianza
+### 3.4 Topología física y fronteras de confianza
 
 ```mermaid
 flowchart TB
@@ -212,6 +181,8 @@ flowchart TB
             UIA[Windows UI Automation]
             CERT[Certificado, lector y aplicaciones locales]
             FS[Carpetas, attachments y logs]
+            TASK[Tarea @RestartRPA + BAT de reinicio]
+            SUP[Supervisor externo]
         end
         EXTINT[Sitios y aplicaciones internas del cliente]
     end
@@ -229,6 +200,9 @@ flowchart TB
     AUTH <--> TTY
     SHELL <-->|WCF sobre red corporativa/VPN| WCF
     SHELL --> WF --> ACT
+    TASK -->|inicia y comprueba| SHELL
+    SHELL -->|inicia| SUP
+    SUP -->|ejecuta si el Shell no responde| TASK
     ACT --> EDGE
     ACT --> UIA
     UIA --> CERT
@@ -249,21 +223,22 @@ Las fronteras de confianza relevantes son:
 
 La ubicación de cada componente puede variar por cliente. La arquitectura funcional permanece: el backend central coordina y persiste; la máquina Windows ejecuta la interacción visual cerca del recurso automatizado.
 
-## 5. Inventario de la solución y componentes de código
+## 4. Inventario de la solución y componentes de código
 
-La solución está organizada en proyectos independientes con límites claros por namespace, verificados directamente en los archivos `.csproj` del código fuente. La siguiente tabla resume los componentes que participan en el flujo principal.
+La solución está organizada en proyectos independientes con límites claros por namespace, definidos en sus archivos `.csproj`. La siguiente tabla resume los componentes que participan en el flujo principal.
 
 | Módulo/proyecto | Tipo | Responsabilidad |
 |---|---|---|
 | `Apptividad.TimeToYes.Command.APPTIVIDAD` | Integración TTY | `RPAIntegrationCommand`, adaptador de la Sentencia 11. |
-| `Apptividad.Ozono.RPAServiceContracts` | Contrato WCF | Interfaz `IRPAService` con las 41 operaciones del dominio RPA. |
+| `Apptividad.Ozono.RPAServiceContracts` | Contrato WCF | Interfaz `IRPAService` con las 42 operaciones del dominio RPA. |
 | `Apptividad.Ozono.RPAImpl` | Implementación WCF | Clase `RPAService : IRPAService`; delega en `RpaProcess`. |
 | `Apptividad.Ozono.RPAService` | Host `.svc` | Publica el servicio WCF; contiene `RPAService.svc`, `Web.config` y transformaciones por ambiente. |
 | `Apptividad.Ozono.RPAServiceProxy` | Cliente WCF | Clase `RPA`; encapsula el proxy y aborta el canal ante excepciones. |
 | `Apptividad.Ozono.RPA.Api` | Fachada WCF/Web | Expone un subconjunto de operaciones y pruebas (`echo`, `TestConfiguration`) en JSON. |
 | `Apptividad.Ozono.RPA` | Core compartido | Procesos (`RpaProcess`), modelos, excepciones, BaseActivities y utilidades. |
 | `Apptividad.Ozono.RPA.UI` | Aplicación WinForms | RPADroid Shell: login, tareas, settings, logs, heartbeat y ejecución. |
-| `Apptividad.Ozono.RPA.Updater` | Ejecutable de consola | Aplica la actualización de versión del RPADroid Shell (ver sección 22.2). |
+| `Apptividad.Ozono.RPA.Updater` | Ejecutable de consola | Aplica la actualización de versión del RPADroid Shell (ver sección 21.2). |
+| `Apptividad.Ozono.RPA.Supervisor` | Ejecutable sin ventana | Supervisor externo del RPADroid Shell: ejecuta la tarea programada de reinicio cuando el Shell termina sin cierre ordenado o deja de actualizar su latido (UDC `SHELL_SUPERVISOR_ACTIVITY`, versión 3.1.0.2). |
 | `Apptividad.Ozono.RPA.WebActivities` | Biblioteca WWF | Activities de navegador y DOM. Referenciada por los robots (uso intensivo). |
 | `Apptividad.Ozono.RPA.UtilsActivities` | Biblioteca WWF | Activities de servicios, archivos, correo, PDF, UDC y captcha. Referenciada por los robots (uso intensivo). |
 | `Apptividad.Ozono.RPA.DesktopActivities` | Biblioteca WWF | Activities de automatización de escritorio (UI Automation). Referenciada por los robots. |
@@ -271,14 +246,14 @@ La solución está organizada en proyectos independientes con límites claros po
 | `Apptividad.TimeToYes.RPAWorkFlows` | Workflows XAML | Robots y máquinas de estado por servicio. |
 | `Apptividad.TimeToYes.RPAWorkFlows.Utils` | Workflows XAML | Subworkflows compartidos: `Init`, `Recovery`, `SetStatus`, `InitWebBrowser`, `LoadUrlBase`, `ValidateMaxRetry`, `ValidateWebSite`, `ResolveCaptcha`. |
 | `Apptividad.TimeToYes.RPA.TTYActivities` | Biblioteca WWF | Activities de retorno hacia TTY: `CreateAnalysisActivity`, `CreateAttachmentActivity`, `ExecuteSentenceActivity`. |
-| `Apptividad.OzonoStation.Web.UI` (`RPAMonitorNEWController`) | Web MVC | Implementa el RPA Command Center (ver sección 19). |
+| `Apptividad.OzonoStation.Web.UI` (`RPAMonitorNEWController`) | Web MVC | Implementa el RPA Command Center (ver sección 18). |
 | `Apptividad.Ozono.RPA.Resources` | Recursos | Mensajes localizados y textos del Core. |
 
-**Bibliotecas de Activities especializadas.** La solución incluye además `SATServicesActivities`, `TerminalActivities`, `IBMDataManagerActivities`, `ArtificialIntelligenceActivities` y `Workflow.Activities`. De estas, solo `SATServicesActivities` aparece referenciada por algunos robots (flujos SAT). Para las demás **no se evidencia participación** en los workflows de robots revisados; se consideran bibliotecas de capacidades específicas, no parte del flujo principal.
+**Bibliotecas de Activities especializadas.** La solución incluye además `SATServicesActivities`, `TerminalActivities`, `IBMDataManagerActivities`, `ArtificialIntelligenceActivities` y `Workflow.Activities`. De estas, solo `SATServicesActivities` aparece referenciada por algunos robots (flujos SAT). Las demás no aparecen referenciadas en los workflows de los robots; se consideran bibliotecas de capacidades específicas, no parte del flujo principal.
 
-### 5.1 Dependencias internas relacionadas
+### 4.1 Dependencias internas relacionadas
 
-El Core se apoya en un conjunto de proyectos y servicios internos. Los siguientes están presentes en la solución y fueron verificados en el código:
+El Core se apoya en un conjunto de proyectos y servicios internos. Los siguientes forman parte de la solución:
 
 - `Apptividad.Ozono.DataContracts` (carpeta `RPA`): contratos que atraviesan las capas, entre ellos `RPAMessage`, `RPAInfoRequest`, `RPAInfoResponse`, `RPAWebModel`, `RPARequest`, `RPAResponse` y `RPARunningResponse`.
 - `Apptividad.Ozono.DataModel`: `DataContext` (`OzonoProviderModelDataContext`) y clases generadas para los procedimientos almacenados.
@@ -290,10 +265,11 @@ Los siguientes se consumen a través de proxies o referencias y su implementaci�
 - `Apptividad.CrediQuick.*`: infraestructura de TimeToYes/CrediQuick, modelos, `CQCommand` y persistencia de análisis.
 - `Apptividad.Ozono.FileService`: servicio de archivos usado indirectamente por paquetes y attachments.
 
-<a id="6-flujo-end-to-end-de-una-solicitud-rpa"></a>
-## 6. Flujo end-to-end de una solicitud RPA
+<a id="5-flujo-end-to-end-de-una-solicitud-rpa"></a>
 
-### 6.1 Secuencia principal
+## 5. Flujo end-to-end de una solicitud RPA
+
+### 5.1 Secuencia principal
 
 ```mermaid
 sequenceDiagram
@@ -336,11 +312,11 @@ Puntos clave:
 - `RegisterRPARequest` prepara el XML operativo desde UDC, inserta la solicitud y llama a `WaitAndGetRPAResponse`.
 - `WaitAndGetRPAResponse` consulta aproximadamente cada cinco segundos si la solicitud sigue procesándose.
 - El agente obtiene trabajo por polling; TTY no realiza una llamada directa al navegador.
-- La selección de trabajo entra por el procedimiento `RPA_TO_PROCESS_GET`, que delega el algoritmo de selección en `RPA_TO_PROCESS_GET_ASYNC` (ver sección 9.2).
+- La selección de trabajo entra por el procedimiento `RPA_TO_PROCESS_GET`, que delega el algoritmo de selección en `RPA_TO_PROCESS_GET_ASYNC` (ver sección 8.2).
 - El workflow se ejecuta en un hilo **STA**, relevante para COM, WinForms, WebDriver y UI Automation.
 - El resultado se persiste en `RPA_RESULT` antes de ser retornado a TTY. Del lado de TimeToYes, el resultado se consume mediante los sinónimos `RPA_RESULT` (que apunta a la vista `VW_RPA_RESULT` de la base Ozono) y `SYNONYM_OZONO_RPA_RESULT`, lo que permite correlacionar el resultado con la operación de análisis sin acoplar ambas bases directamente.
 
-### 6.2 Estructura lógica del request
+### 5.2 Estructura lógica del request
 
 El XML que viaja en la columna `XMLREQUEST` usa como raíz `CQCommandParameterList` con un bloque `RPAParameters`. Los procedimientos de cola y selección leen valores concretos mediante XPath sobre esta estructura, por lo que su forma es estable y verificable.
 
@@ -372,23 +348,23 @@ El XML que viaja en la columna `XMLREQUEST` usa como raíz `CQCommandParameterLi
 - **RPAConfiguration/RPAIdService:** identifica el servicio RPA requerido; es la clave que usa el filtro de seguridad por roles.
 - **ProcessIdentifiers/row:** correlación de negocio (operación, lote, cliente, usuario y modelo) como atributos de la fila.
 - **RPAQueryParameters/row:** datos funcionales que el robot necesita, incluidos `TIMEOUT_SECONDS` y el identificador de proceso.
-- **ExtendedProperties/RpaRequestFilters:** reglas dinámicas para que una instancia tome únicamente las solicitudes compatibles (ver sección 15.4).
+- **ExtendedProperties/RpaRequestFilters:** reglas dinámicas para que una instancia tome únicamente las solicitudes compatibles (ver sección 14.5).
 
 > **Nota sobre `USERID`.** El atributo `USERID` aparece tanto en `ProcessIdentifiers/row` como en `RPAQueryParameters/row`. Su valor debe corresponder al usuario analista real de la operación, porque el filtro de seguridad por roles del procedimiento de selección deriva de él los roles autorizados para el servicio. Una solicitud con un `USERID` cuyos roles no incluyan el servicio no será tomada por ninguna instancia, aun cuando existan instancias en ejecución.
 
-### 6.3 Ciclos de estados por tabla
+### 5.3 Ciclos de estados por tabla
 
 No existe un único ciclo de estados global. En el dominio RPA intervienen cuatro tablas con **ciclos independientes**, cada uno con su propia responsabilidad. Algunas comparten el nombre de un valor —por ejemplo `RUNNING` o `PROCESSING`— pero ese nombre **no significa lo mismo** en cada tabla ni pertenece al mismo ciclo. Esta sección documenta los cuatro ciclos por separado y cierra con las relaciones que sí están demostradas entre ellos.
 
 Cada ciclo se sustenta en la estructura (DDL) de su tabla, en los procedimientos almacenados que la modifican desde `RpaProcess` y en los valores realmente presentes en operación.
 
-#### 6.3.1 `RPA` — ciclo de la instancia (agente)
+#### 5.3.1 `RPA` — ciclo de la instancia (agente)
 
 La tabla `RPA` registra cada instancia de robot por nombre (`RPA_NAME`). Su estado reside en la columna `STATUS`.
 
 - **Valores persistidos:** `RUNNING` (instancia activa y disponible), `BUSY` (instancia activa procesando una solicitud), `CLOSED` (cerrada) y `STOPPED` (detenida). Los cuatro son valores vigentes y en uso.
-- **Quién lo escribe:** el estado lo mantiene el Shell mediante `RPA_INSERT`, que opera como *upsert* (alta o actualización por nombre). Lo invoca `RPAHeartBeat.InsertRPAStatusByName` desde dos orígenes: el hilo de latido del Shell (`RPADroid.RPAMonitorRoomRequestTask`, cada `HeartBeatTimeOut`, con un mínimo de 30 s) y `UpdateProgressRPATask`, que se ejecuta en cada actividad del workflow. El procedimiento `RPA_STATUSBYNAME_UPDATE` existe en el código pero no tiene invocadores. Las consultas de disponibilidad usan `RPA_RUNNING_LIST_GET`.
-- **`BUSY` — instancia ocupada (estado vigente y en uso):** mientras la instancia tiene una solicitud asignada, `UpdateProgressRPATask` (clase `RPAUtils`) escribe `BUSY` en `dbo.RPA` a través de `RPA_INSERT`, en cada actividad del workflow; al quedar libre, el latido vuelve a `RUNNING`. Es un estado funcional del ciclo de la instancia: la verificación de disponibilidad previa al encolado considera disponibles tanto `RUNNING` como `BUSY` (UDC `RPA_STATUS_AVAILABLE`, por defecto `RUNNING,BUSY`), y el monitoreo por Shell lista las instancias en `RUNNING` o `BUSY`. Que un muestreo puntual capte `BUSY` depende de cuántas instancias estén procesando en ese instante.
+- **Quién lo escribe:** el estado lo mantiene el Shell mediante `RPA_INSERT`, que opera como *upsert* (alta o actualización por nombre). Lo invoca `RPAHeartBeat.InsertRPAStatusByName` desde dos orígenes: el hilo de latido del Shell (`RPADroid.RPAMonitorRoomRequestTask`, cada `RPA_MONITOR_ROOM_HEARTBEAT_INTERVAL` segundos, 10 de forma predeterminada) y `UpdateProgressRPATask`, que se ejecuta en cada actividad del workflow. El procedimiento `RPA_STATUSBYNAME_UPDATE` existe en el código pero no tiene invocadores. Las consultas de disponibilidad usan `RPA_RUNNING_LIST_GET`.
+- **`BUSY` — instancia ocupada (estado vigente y en uso):** desde la versión 3.1.0.1, la instancia escribe `BUSY` en `dbo.RPA` a través de `RPA_INSERT` en el momento en que toma una solicitud y `RUNNING` cuando la libera (clase `RPAUtils`; desde la versión 3.1.0.2, `RPAInstanceWorker`). Mientras la atiende, renueva el aviso cada `HeartBeatTimeOut / 2` segundos, y `UpdateProgressRPATask` (clase `RPAUtils`) lo refresca en cada actividad del workflow. Es un estado funcional del ciclo de la instancia: la verificación de disponibilidad previa al encolado considera disponibles tanto `RUNNING` como `BUSY` (UDC `RPA_STATUS_AVAILABLE`, por defecto `RUNNING,BUSY`), y el monitoreo por Shell lista las instancias en `RUNNING` o `BUSY`. Que un muestreo puntual capte `BUSY` depende de cuántas instancias estén procesando en ese instante.
 - **Estado calculado (no persistido):** además del valor de `STATUS`, la capa de monitoreo deriva en memoria un estado de presentación (`STARTING`, `RUNNING`, `WARNING`, `CLOSED`) combinando `STATUS` con la antigüedad de `LAST_SEARCH_TO_PROCESS` frente al umbral del UDC `VALIDATE_SECONDS_TO_SHELL_RUN`. Estos valores **no se guardan** en la columna; son una lectura derivada para el Command Center. `WARNING` solo existe como valor calculado, mientras que `STARTING` es además el estado inicial que `RPA_INSERT` asigna en el primer alta (transitorio; pasa a `RUNNING` en el siguiente latido).
 
 ```mermaid
@@ -398,9 +374,9 @@ stateDiagram-v2
     BUSY --> RUNNING: termina la solicitud
     RUNNING --> STOPPED: el Shell reporta detención
     BUSY --> STOPPED: el Shell se detiene
-    STOPPED --> RUNNING: el Shell reanuda actividad
-    RUNNING --> CLOSED: la instancia se cierra
-    CLOSED --> [*]
+    RUNNING --> CLOSED: inactividad mayor que VALIDATE_SECONDS_TO_SHELL_RUN
+    CLOSED --> RUNNING: la misma instancia vuelve a buscar trabajo
+    STOPPED --> [*]
     note right of RUNNING
       RUNNING / BUSY / CLOSED / STOPPED se
       persisten en RPA.STATUS. WARNING solo lo
@@ -410,28 +386,29 @@ stateDiagram-v2
 ```
 
 El Shell escribe `RUNNING`/`BUSY` mientras late y `STOPPED` al cerrarse. El procedimiento `RPA_INSERT` es un *upsert* por nombre que, además de fijar `STATUS`, actualiza `LAST_SEARCH_TO_PROCESS = GETDATE()` (la marca de actividad o *keepalive*); en el primer alta de una instancia asigna `STATUS = 'STARTING'` por defecto. El mismo procedimiento realiza mantenimiento de estado: marca `CLOSED` las instancias cuyo último sondeo superó el umbral del UDC `VALIDATE_SECONDS_TO_SHELL_RUN` y `RUNNING` las recientes. Por tanto, `CLOSED` es tanto un valor persistido (por ese mantenimiento) como un valor que el monitoreo puede rederivar.
+Desde la versión 3.1.0.1, `RPA_INSERT`, `RPA_RUNNING_LIST_GET` y el disparador `TRG_RPA` no reactivan los estados finales: `STOPPED` y `CLOSED` solo cambian cuando el Shell los actualiza de forma explícita, y el disparador tampoco reactiva `BUSY` al registrar una instancia nueva. La única excepción es una fila cerrada por inactividad, que vuelve a `RUNNING` cuando la misma instancia consulta de nuevo la cola. Cada instancia se registra con el nombre de la sesión del Shell, de modo que una sesión nueva crea sus propias filas.
 
-#### 6.3.2 `RPA_MONITOR_ROOM_RPASHELL` — ciclo del latido (heartbeat) del Shell
+#### 5.3.2 `RPA_MONITOR_ROOM_RPASHELL` — ciclo del latido (heartbeat) del Shell
 
 Esta tabla registra el latido del RPADroid Shell. Cada latido inserta o actualiza una fila por `USERNAME` + `USERPC` mediante `RPA_MONITOR_ROOM_RPASHELL_INSERT`, con el usuario, el equipo, la IP, la versión, la lista de servicios y una columna `STATUS`. El Command Center la consulta con `RPA_MONITOR_ROOM_RPASHELL_GET` (por estado), `_GET_PAGINATION` y `_GET_HISTORICAL`.
 
-- **Valores persistidos observados:** `RUNNING` (Shell vivo) y `STOPPED` (Shell detenido).
+- **Valores persistidos:** `RUNNING` (Shell vivo) y `STOPPED` (Shell detenido).
 - **Naturaleza del ciclo:** es un registro por latido; el estado vigente de un Shell es el de su último latido. La sucesión de latidos refleja la vitalidad del proceso.
-- **Caducidad automática (confirmada):** la consulta de paginación del Command Center (`RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION`) marca `STOPPED` los Shells cuyo último latido superó el tiempo de espera del UDC `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` (por defecto 30 s). El estado `STOPPED` no requiere un latido explícito de detención: se deriva por caducidad del latido.
+- **Caducidad automática:** las consultas del Command Center (`RPA_MONITOR_ROOM_RPASHELL_GET` y `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION`) marcan `STOPPED` los Shells cuyo último latido superó el tiempo de espera del UDC `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` (por defecto 30 s) más el margen del UDC `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN` (40 s si el UDC no existe). El estado `STOPPED` no requiere un latido explícito de detención: se deriva por caducidad del latido. Además, el cierre del Shell registra un solo `STOPPED`.
 - **Advertencia de nomenclatura:** `RUNNING`/`STOPPED` coinciden en nombre con los de la tabla `RPA`, pero pertenecen a un ciclo distinto. Aquí describen la vitalidad del **proceso Shell**; en `RPA` describen el estado del **agente lógico**. No deben tratarse como el mismo estado.
 
 ```mermaid
 stateDiagram-v2
     [*] --> RUNNING: RPA_MONITOR_ROOM_RPASHELL_INSERT (latido con Shell vivo)
-    RUNNING --> STOPPED: latido caduca (RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT) o cierre del Shell
+    RUNNING --> STOPPED: latido caduca (HEARTBEAT_TIMEOUT + EXTRA_MARGIN) o cierre del Shell
     STOPPED --> RUNNING: nuevo latido con Shell vivo
 ```
 
-#### 6.3.3 `RPA_REQUEST` — ciclo de la solicitud
+#### 5.3.3 `RPA_REQUEST` — ciclo de la solicitud
 
 `RPA_REQUEST` es el registro maestro e histórico de cada solicitud. Su estado combina la columna de texto `STATUS_ROW` con la bandera booleana `PROCESSING`.
 
-- **Valores de `STATUS_ROW` observados:** `WAITING_TO_PROCESS` (registrada), `PROCESSING` (en atención), `COMPLETE` (cerrada) y `CANCELED FROM RPA COMMAND CENTER BY <usuario>` (cancelada manualmente desde el Command Center).
+- **Valores de `STATUS_ROW`:** `WAITING_TO_PROCESS` (registrada), `PROCESSING` (en atención), `COMPLETE` (cerrada) y `CANCELED FROM RPA COMMAND CENTER BY <usuario>` (cancelada manualmente desde el Command Center).
 - **Transiciones y procedimientos:** `RPA_REQUEST_INSERT` crea la solicitud en `WAITING_TO_PROCESS`; la asignación la lleva a `PROCESSING`; `RPA_PROCESSING_CLOSING` la cierra en `COMPLETE`. `RPA_REQUEST_RELEASE` y `RPA_REQUEST_REACTIVATE` devuelven a la cola las solicitudes retenidas.
 - **Desenlace separado del estado:** la solicitud se cierra como `COMPLETE` con independencia del resultado del robot. El éxito o el error se guardan en `RPA_RESULT` (`ISSUCCESSFUL`, `USERMESSAGE`, `TECHNICALMESSAGE`), no en `STATUS_ROW`.
 - **`PROCESSING` como bandera operativa:** es independiente de `STATUS_ROW` y sirve como control de toma. En operación puede quedar desincronizada; por ello el estado funcional de la solicitud debe leerse de `STATUS_ROW`.
@@ -452,13 +429,13 @@ stateDiagram-v2
     end note
 ```
 
-#### 6.3.4 `RPA_TO_PROCESS` — ciclo de la cola de trabajo
+#### 5.3.4 `RPA_TO_PROCESS` — ciclo de la cola de trabajo
 
 `RPA_TO_PROCESS` es la cola de trabajo pendiente. Comparte columnas con `RPA_REQUEST` (`STATUS_ROW`, `PROCESSING`), pero cada fila representa un elemento **de cola**, no el histórico de la solicitud.
 
 - **Alta en la cola:** el trigger `TRG_RPA_REQUEST` copia cada solicitud nueva con `PROCESSING = 0` y `STATUS_ROW = 'WAITING_TO_PROCESS'`.
 - **Toma:** `RPA_TO_PROCESS_GET` selecciona la siguiente fila y la marca `PROCESSING = 1` / `STATUS_ROW = 'PROCESSING'`. Al cerrar, `RPA_PROCESSING_CLOSING` elimina la fila de la cola.
-- **Valores observados:** `WAITING_TO_PROCESS` y `PROCESSING`. En una base se observaron filas `COMPLETE` retenidas en la cola (política de purga distinta) y, en otras, filas atascadas en `PROCESSING` sin instancia activa que las drene. Son anomalías operativas, no estados adicionales del ciclo.
+- **Valores:** `WAITING_TO_PROCESS` y `PROCESSING`. Las filas `COMPLETE` retenidas en la cola por la política de purga de cada base y las filas atascadas en `PROCESSING` sin una instancia activa que las drene son anomalías operativas, no estados adicionales del ciclo.
 
 ```mermaid
 stateDiagram-v2
@@ -467,7 +444,7 @@ stateDiagram-v2
     PROCESSING --> [*]: RPA_PROCESSING_CLOSING (elimina la fila)
 ```
 
-#### 6.3.5 Relaciones demostradas entre los ciclos
+#### 5.3.5 Relaciones demostradas entre los ciclos
 
 Los cuatro ciclos son independientes, pero participan en la misma operación. Solo se documentan las relaciones respaldadas por el trigger, los procedimientos y los registros.
 
@@ -476,10 +453,11 @@ Los cuatro ciclos son independientes, pero participan en la misma operación. So
 - **Instancia ↔ latido.** Una misma máquina Shell actualiza `RPA` (agente) y `RPA_MONITOR_ROOM_RPASHELL` (latido). Ambos pueden mostrar `RUNNING` a la vez, pero describen cosas distintas: el agente lógico y la vitalidad del proceso.
 - **Instancia ↔ latido y disponibilidad.** La vitalidad de la instancia (`RPA.STATUS` y `LAST_SEARCH_TO_PROCESS`) la mantiene el mecanismo de latido: el hilo `RPADroid.RPAMonitorRoomRequestTask` y `UpdateProgressRPATask` invocan `RPA_INSERT` (upsert). Ese estado es el que consultan las verificaciones de disponibilidad previas al encolado (`GetRPARunning` → `RPA_RUNNING_LIST_GET`). La actualización de `LAST_SEARCH_TO_PROCESS` sucede dentro del procedimiento (inferencia).
 
-<a id="7-capa-timetoyes-y-rpaintegrationcommand"></a>
-## 7. Capa TimeToYes y RPAIntegrationCommand
+<a id="6-capa-timetoyes-y-rpaintegrationcommand"></a>
 
-### 7.1 Responsabilidad
+## 6. Capa TimeToYes y RPAIntegrationCommand
+
+### 6.1 Responsabilidad
 
 `RPAIntegrationCommand` hereda de `CQCommandDataSource` y adapta el motor TTY al servicio RPA. No opera el navegador; prepara, valida y consume.
 
@@ -494,7 +472,7 @@ Los cuatro ciclos son independientes, pero participan en la misma operación. So
 - Enviar alertas cuando no hay agentes o falla el servicio.
 - Registrar trazas cuando `RPA_SERVICE_DEBUG_ENABLE` está activo.
 
-### 7.2 Disponibilidad y timeout
+### 6.2 Disponibilidad y timeout
 
 TTY verifica disponibilidad antes de registrar el request. Un agente `RUNNING` puede estar ocupado y la existencia de una instancia no garantiza atención inmediata.
 
@@ -508,9 +486,10 @@ TTY verifica disponibilidad antes de registrar el request. Un agente `RUNNING` p
 
 Los timeouts deben dimensionarse de afuera hacia adentro: consumidor > servicio > workflow > Activity. Una configuración incoherente puede hacer que TTY expire mientras el robot continúa procesando.
 
-### 7.3 Expiración y clonación
+### 6.3 Expiración y clonación
 
 El Core puede reutilizar resultados exitosos existentes mediante UDC `[SERVICIO]_RPA_RESULTVALIDATION` y políticas de expiración.
+
 ```mermaid
 flowchart TD
     A[Nueva invocación] --> B[Buscar resultado candidato]
@@ -523,20 +502,21 @@ flowchart TD
     F --> H[Procesamiento normal]
 ```
 
-<a id="8-capa-wcf-contratos-implementacion-proxy-y-api"></a>
-## 8. Capa WCF: contratos, implementación, proxy y API
+<a id="7-capa-wcf-contratos-implementacion-proxy-y-api"></a>
 
-### 8.1 Componentes
+## 7. Capa WCF: contratos, implementación, proxy y API
+
+### 7.1 Componentes
 
 | Componente | Rol | Detalle |
 |---|---|---|
-| `IRPAService` (proyecto `RPAServiceContracts`) | Contrato interno | Define 41 operaciones con `[OperationContract]` en `IRPAService.cs`. |
+| `IRPAService` (proyecto `RPAServiceContracts`) | Contrato interno | Define 42 operaciones con `[OperationContract]` en `IRPAService.cs`. |
 | `RPAImpl.RPAService` (proyecto `RPAImpl`) | Implementación | Clase `Apptividad.Ozono.RPAImpl.RPAService : IRPAService` con `[ServiceBehavior(ConcurrencyMode.Multiple, InstanceContextMode.PerCall, IncludeExceptionDetailInFaults = true)]`. Delega toda la lógica en `Apptividad.Ozono.RPA.RpaProcess`. |
 | `RPAService.svc` (proyecto `RPAService`) | Host WCF | Proyecto de publicación que activa la clase `RPAImpl.RPAService`. Incluye `Web.config` con el binding `WSHttpBinding_IRPAService` y transformaciones por ambiente. |
 | `RPAServiceProxy.RPA` | Wrapper cliente | Clase `RPA` en `RPAServiceProxy\RPA.cs`; crea el cliente, invoca la operación y ejecuta `Abort()` ante excepción. Contrato `RPAServiceReference.IRPAService`. |
 | `Apptividad.Ozono.RPA.Api.RPA` | Fachada reducida | Expone eco, pruebas, registro de request, agentes y respuestas. |
 
-### 8.2 Concurrencia y estado
+### 7.2 Concurrencia y estado
 
 El servicio es por llamada y admite concurrencia múltiple. El código advierte que no deben mantenerse variables globales de estado en el servicio. La fuente de verdad es la base de datos y los objetos de request/response.
 
@@ -545,7 +525,7 @@ El servicio es por llamada y admite concurrencia múltiple. El código advierte 
 - Los bindings, AppPool/IIS y SQL deben dimensionarse para llamadas largas.
 - `IncludeExceptionDetailInFaults = true` facilita diagnóstico, pero debe revisarse en producción.
 
-### 8.3 Agrupación funcional de operaciones
+### 7.3 Agrupación funcional de operaciones
 
 | Grupo | Cantidad | Propósito |
 |---|---:|---|
@@ -553,12 +533,12 @@ El servicio es por llamada y admite concurrencia múltiple. El código advierte 
 | Ciclo de vida de solicitudes y resultados | 12 | Registrar, tomar, cerrar, consultar, liberar, reactivar, expirar y clonar. |
 | Diagnóstico y configuración | 2 | Validar endpoint, logging, Watchman y correo. |
 | Histórico, paginación y administración de cola | 8 | Consultar históricos, paginar, contar y liberar. |
-| Monitoreo, heartbeat y control remoto | 9 | Consultar agentes, heartbeat y acciones del Command Center. |
+| Monitoreo, heartbeat y control remoto | 10 | Consultar agentes, heartbeat y acciones del Command Center. |
 | Versionado de RPADroid Shell | 5 | Registrar, validar, actualizar y listar paquetes/versiones. |
 
-<a id="9-persistencia-cola-y-procedimientos-almacenados"></a>
+<a id="8-persistencia-cola-y-procedimientos-almacenados"></a>
 
-### 8.4 Diferencia entre servicio WCF interno, proxy y fachada API
+### 7.4 Diferencia entre servicio WCF interno, proxy y fachada API
 
 El término **API** no representa una tecnología única dentro de esta solución:
 
@@ -571,9 +551,9 @@ El término **API** no representa una tecnología única dentro de esta solució
 
 Por tanto, **WCF** es el framework de comunicación, **SOAP/HTTP o WebInvoke/JSON** son posibles formas de transporte/exposición, y el **proxy** es el cliente .NET que abstrae el canal. Los archivos de configuración (`RPAServiceProxy\app.config` y `RPAService\Web.config` con sus transformaciones por ambiente) definen el binding `WSHttpBinding_IRPAService`; los protocolos, la seguridad de transporte y los tamaños máximos concretos dependen del ambiente y deben confirmarse en el `*.config` correspondiente.
 
-## 9. Persistencia, cola y procedimientos almacenados
+## 8. Persistencia, cola y procedimientos almacenados
 
-### 9.1 Modelo lógico de datos
+### 8.1 Modelo lógico de datos
 
 ```mermaid
 erDiagram
@@ -651,7 +631,7 @@ La estructura anterior corresponde al esquema (DDL) de las tablas. Cada tabla cu
 
 > **Nota.** La tabla `RPA_REQUEST` no contiene una columna `IDSERVICE`; el servicio requerido viaja dentro de `XMLREQUEST`, en `RPAConfiguration/RPAIdService`. Solo `RPA_RESULT` materializa `IDSERVICE` como columna.
 
-### 9.2 Funciones de la cola
+### 8.2 Funciones de la cola
 
 - **Registro:** `RPA_REQUEST_INSERT` inserta la solicitud únicamente en `RPA_REQUEST` con prioridad, estado inicial `WAITING_TO_PROCESS`, XML de configuración y propiedades extendidas. El trigger `TRG_RPA_REQUEST` (AFTER INSERT sobre `RPA_REQUEST`) copia automáticamente la fila a la cola `RPA_TO_PROCESS` con `PROCESSING = 0`.
 - **Selección:** la instancia llama a `RPA_TO_PROCESS_GET`, que recibe el nombre de la instancia, el usuario y sus `ExtendedProperties`, y delega la selección en `RPA_TO_PROCESS_GET_ASYNC` (descrito abajo).
@@ -671,7 +651,7 @@ La estructura anterior corresponde al esquema (DDL) de las tablas. Cada tabla cu
 6. **Anti-duplicado y concurrencia.** Descarta filas ya presentes en `RPA_PROCESSING` y protege la sección crítica con `sp_getapplock`. El número de hilos concurrentes lo define el UDC `RPA_TO_PROCESS_THREAD` (valor por defecto 4).
 7. **Registro de la instancia.** Como último paso llama a `RPA_INSERT` para registrar o actualizar la instancia solicitante en la tabla `RPA`.
 
-### 9.3 Idempotencia y correlación
+### 8.3 Idempotencia y correlación
 
 - `RequestId`: operación o consumo de negocio.
 - `RowId`: identificador interno de la cola.
@@ -682,10 +662,11 @@ La estructura anterior corresponde al esquema (DDL) de las tablas. Cada tabla cu
 
 Para evitar duplicados, el consumidor debe usar un `RequestId` estable y el Core debe validar requests existentes, clonación y estados antes de insertar o reactivar.
 
-<a id="10-rpadroid-shell-y-gestor-de-tareas"></a>
-## 10. RPADroid Shell y gestor de tareas
+<a id="9-rpadroid-shell-y-gestor-de-tareas"></a>
 
-### 10.1 Naturaleza del componente
+## 9. RPADroid Shell y gestor de tareas
+
+### 9.1 Naturaleza del componente
 
 `Apptividad.Ozono.RPA.UI.exe` es una aplicación Windows Forms que hospeda el runtime RPA en la máquina de ejecución.
 
@@ -700,8 +681,11 @@ Para evitar duplicados, el consumidor debe usar un `RequestId` estable y el Core
 - Recepción de acciones remotas del Command Center.
 - Envío de logs, capturas y mensajes.
 - Validación y actualización de versión del Shell.
+- Códigos de salida por causa cuando inicia sin intervención.
+- Recuperación automática de instancias y supervisión externa, habilitadas por UDC.
+- Registro del motivo de cierre y de los eventos de la sesión de Windows.
 
-### 10.2 Inicio de una instancia
+### 9.2 Inicio de una instancia
 
 ```mermaid
 flowchart TD
@@ -721,7 +705,7 @@ flowchart TD
     M --> G
 ```
 
-### 10.3 Reflexión y carga del workflow
+### 9.3 Reflexión y carga del workflow
 
 `TaskManager` utiliza `ASSEMBLY_CLASS_NAME`:
 
@@ -733,7 +717,7 @@ flowchart TD
 
 Esto permite desplegar nuevos workflows sin modificar el Shell, siempre que el ensamblado exista y la UDC apunte a la clase correcta.
 
-### 10.4 Modelo de tareas
+### 9.4 Modelo de tareas
 
 | Tipo | Comportamiento | Uso |
 |---|---|---|
@@ -741,7 +725,7 @@ Esto permite desplegar nuevos workflows sin modificar el Shell, siempre que el e
 | **KeepAlive** | Conserva navegador/sesión y atiende múltiples requests. | Autenticación costosa, certificado o sesión persistente. |
 | **Acción Monitor Room** | Ejecuta una orden remota sobre Shell o tarea. | Reinicio, cancelación, logs, captura o mensaje. |
 
-### 10.5 Hilos y cancelación
+### 9.5 Hilos y cancelación
 
 El Shell combina `BackgroundWorker`, `Thread`, `Task`, eventos de progreso y banderas de cancelación. El workflow se ejecuta en un hilo separado y el código puede usar abortado abrupto al exceder timeout.
 
@@ -750,10 +734,87 @@ El Shell combina `BackgroundWorker`, `Thread`, `Task`, eventos de progreso y ban
 - WebDriver, COM y UI deben crearse y liberarse en contexto apropiado.
 - Recovery debe cerrar navegador, liberar request y limpiar sesiones guardadas.
 
-<a id="11-windows-workflow-foundation-xaml-y-maquinas-de-estados"></a>
-## 11. Windows Workflow Foundation, XAML y máquinas de estados
+### 9.6 Inicio de sesión desatendido y códigos de salida
 
-### 11.1 Modelo de ejecución
+Cuando el Shell se inicia sin una persona frente al equipo, por ejemplo desde el BAT de reinicio, inicia sesión en los servicios de Apptividad sin mostrar mensajes que esperen una respuesta. Si no lo logra, termina con un código de salida que identifica la causa. Así, el BAT de reinicio puede informar el motivo sin revisar el log. Esta funcionalidad está disponible desde la versión 3.1.0.2.
+
+| Código | Causa | Comportamiento |
+|---:|---|---|
+| 0 | La sesión terminó al cerrarse la ventana. | Terminación normal. |
+| 10 | Los servicios rechazaron las credenciales o la configuración de la cuenta del RPA no es válida. | No reintenta, porque repetir una contraseña rechazada consume los intentos de la cuenta. |
+| 11 | El servicio de autenticación o los servicios de la sesión no respondieron. | Reintenta y termina al agotar los intentos. |
+| 12 | Se alcanzó el límite de RPA activos (UDC `MAXIMO_RPA_ACTIVOS`). | Reintenta, porque el límite puede liberarse, y termina al agotar los intentos. |
+| 13 | La autenticación funcionó, pero no se pudo abrir la ventana del Shell. | No consume intentos de autenticación. |
+| 14 | Error durante una sesión interactiva. | Es el único caso que muestra un aviso, porque hay una persona frente al equipo. |
+
+El número de intentos lo define el parámetro `Ozono.RPALogin.MaxAttemptQuantity` del archivo `Apptividad.Ozono.RPA.UI.exe.config` (5 de forma predeterminada), con 30 segundos entre intentos. Cada intento fallido queda en el log con su causa y el código de salida (`ExitCode=`).
+
+### 9.7 Estado de las instancias
+
+Desde la versión 3.1.0.1, la instancia informa `BUSY` en el momento en que toma una solicitud y `RUNNING` cuando la libera. Mientras atiende una solicitud, renueva su aviso de actividad cada `HeartBeatTimeOut / 2` segundos (15 s con la configuración predeterminada), aunque un paso del workflow dure más.
+
+En la versión 3.1.0.2, esta lógica pasa de `RPAUtils` a la clase `RPAInstanceWorker`, que centraliza el hilo y el canal de comunicación (`BackgroundWorkerChannel`) de cada instancia con la interfaz del Shell. `RPAInstanceWorker` también distingue si una cancelación la pidió el usuario o el sistema; por ejemplo, una falla al abrir el navegador es una cancelación del sistema. Al cerrar el Shell, cada instancia queda en `STOPPED`, y una instancia cancelada a los pocos segundos de iniciar se cierra sin volver a aparecer en ejecución. El ciclo de estados resultante se describe en la sección 5.
+
+### 9.8 Recuperación automática de instancias KeepAlive
+
+Cuando el sistema cancela una instancia KeepAlive por una causa recuperable, como una falla al abrir el navegador, el Shell puede volver a crearla sin intervención. La función se controla con el UDC `SHELL_REBOOT_AFTER_CANCELLATION` (desactivado de forma predeterminada) y está disponible desde la versión 3.1.0.2.
+
+- Solo actúa sobre los servicios incluidos en la lista del UDC y nunca después de una cancelación pedida por el usuario.
+- La espera antes de recuperar la instancia crece en cada intento: 30 s la primera vez, multiplicada por 2 en cada intento siguiente y con un máximo de 300 s.
+- Cada servicio admite como máximo 4 recuperaciones en una ventana de 60 minutos.
+- `RPARecoveryCoordinator` impide que coincidan dos recuperaciones del mismo servicio y no inicia recuperaciones mientras el Shell se está cerrando.
+
+Los valores de cada parámetro están en la sección 14.
+
+### 9.9 Vigilancia de actividad y supervisor externo
+
+La vigilancia de actividad detecta instancias que dejan de avanzar y un Shell que deja de responder. Se controla con el UDC `SHELL_SUPERVISOR_ACTIVITY` (desactivado de forma predeterminada) y está disponible desde la versión 3.1.0.2. Funciona en dos niveles.
+
+- **Vigilancia interna (`RPAActivityWatchdog`).** Un temporizador propio del Shell, independiente de la interfaz y de los workflows, revisa cada 60 s las instancias KeepAlive de los servicios configurados. Si una instancia pasa 15 minutos sin informar avances, la cancela y crea otra. Si un servicio se queda sin instancias más allá del período de gracia (5 minutos), crea una nueva. Cada servicio admite como máximo 3 reinicios en una ventana de 60 minutos.
+- **Supervisor externo (`Apptividad.Ozono.RPA.Supervisor.exe`).** Es un proceso independiente, sin ventana, que el Shell inicia después de iniciar sesión. Observa el proceso del Shell y un archivo de latido que la vigilancia interna actualiza. Si el Shell termina sin un cierre ordenado, o si el latido deja de actualizarse durante el tiempo límite (como mínimo 300 s), el supervisor ejecuta la tarea programada de reinicio (`@RestartRPA`, configurable con el parámetro `Ozono.Supervisor.RestartTaskName`). Admite como máximo 3 reinicios por hora.
+
+La vigilancia interna deja de actualizar el latido cuando la interfaz del Shell no responde o cuando una instancia detenida no termina después de cancelarla. De esa forma, el supervisor externo reinicia el Shell completo. Al cerrarse de forma ordenada, el Shell escribe una marca que le indica al supervisor que no debe reiniciarlo.
+
+```mermaid
+sequenceDiagram
+    participant Shell as RPADroid Shell
+    participant Vig as Vigilancia interna
+    participant Sup as Supervisor externo
+    participant Tarea as Tarea @RestartRPA
+
+    Shell->>Sup: Iniciar con PID, archivo de latido y tarea
+    loop Cada intervalo de vigilancia
+        Vig->>Vig: Revisar avances de las instancias KeepAlive
+        alt Instancia sin avance o servicio sin instancias
+            Vig->>Shell: Cancelar y crear otra instancia
+        end
+        Vig->>Sup: Actualizar el archivo de latido
+    end
+    alt Shell termina sin cierre ordenado o el latido caduca
+        Sup->>Tarea: Ejecutar la tarea de reinicio
+        Tarea->>Shell: El BAT de reinicio vuelve a iniciar el Shell
+    else Cierre ordenado del Shell
+        Sup->>Sup: Terminar sin reiniciar
+    end
+```
+
+**Cómo leerlo.** La vigilancia interna resuelve los problemas de una instancia sin detener el Shell. El supervisor externo actúa solo cuando el Shell completo deja de funcionar y delega el reinicio en la tarea programada, que ejecuta el BAT fuera del árbol de procesos del Shell.
+
+Los archivos de latido (`RPASupervisor_<PID>.heartbeat`), de cierre ordenado (`RPASupervisor_<PID>.closed`) y el log del supervisor (`RPASupervisor.log`) se guardan en la carpeta `Ozono.RPACacheFolder` o, si no está configurada, en la carpeta del Shell. El supervisor termina con 0 cuando no pidió reinicio, 1 cuando ejecutó la tarea, 2 cuando recibió argumentos no válidos y 3 ante un error inesperado.
+
+### 9.10 Motivo de cierre y eventos de la sesión de Windows
+
+Cada vez que el Shell se cierra, registra en su log el motivo (`CloseReason`): cierre de la sesión o apagado de Windows (`WindowsShutDown`), uso del administrador de tareas (`TaskManagerClosing`), cierre desde la ventana (`UserClosing`) o cierre desde el propio Shell (`ApplicationExitCall`). También registra los cambios de la sesión de Windows: bloqueo, desbloqueo, desconexión y reconexión. Esta información permite saber por qué se detuvo el RPA sin revisar el equipo.
+
+### 9.11 Sesión de Windows activa
+
+El UDC `KEEP_ACTIVE_WINDOWS_SESSION` (desactivado de forma predeterminada) permite que el Shell mueva el puntero del mouse un píxel y lo regrese cuando la sesión lleva el tiempo configurado sin uso, sin hacer clic ni cambiar la ventana activa. Ayuda a que una política de inactividad no cierre una sesión **conectada**. Con la sesión desconectada o bloqueada, Windows rechaza el movimiento, el Shell lo registra y continúa; por lo tanto, no impide que una política cierre una sesión desconectada.
+
+<a id="10-windows-workflow-foundation-xaml-y-maquinas-de-estados"></a>
+
+## 10. Windows Workflow Foundation, XAML y máquinas de estados
+
+### 10.1 Modelo de ejecución
 
 Cada robot es una `Activity` raíz compilada desde XAML. Los XAML declaran:
 - Argumentos `InArgument`, `OutArgument` e `InOutArgument`.
@@ -763,7 +824,7 @@ Cada robot es una `Activity` raíz compilada desde XAML. Los XAML declaran:
 - Expresiones C# mediante `Microsoft.CSharp.Activities`.
 - Referencias de ensamblado necesarias para compilación y diseño.
 
-### 11.2 Convención de argumentos
+### 10.2 Convención de argumentos
 
 | Dirección | Convención | Semántica |
 |---|---|---|
@@ -772,7 +833,7 @@ Cada robot es una `Activity` raíz compilada desde XAML. Los XAML declaran:
 | Entrada/salida | `InOutNombre` | Comparte y modifica un valor. |
 | Opcional | sufijo `OPTIONAL` | Puede omitirse y requiere valor seguro. |
 
-### 11.3 Patrón de máquina de estados
+### 10.3 Patrón de máquina de estados
 
 ```mermaid
 stateDiagram-v2
@@ -791,7 +852,7 @@ stateDiagram-v2
     FinalState --> [*]
 ```
 
-Las transiciones anteriores están confirmadas contra la implementación (por ejemplo, `ConsultaCCSS_SM\Main.xaml`) y contra el documento de diseño de robots. Cada transición lleva el nombre `Success`, `Error`, `FatalError` o `Can't Recover`. Conviene destacar tres reglas que suelen malinterpretarse:
+Las transiciones anteriores corresponden a la implementación de los robots con máquina de estados (por ejemplo, `ConsultaCCSS_SM\Main.xaml`). Cada transición lleva el nombre `Success`, `Error`, `FatalError` o `Can't Recover`. Conviene destacar tres reglas que suelen malinterpretarse:
 
 - Un **error no fatal** en `GetWork` o `Process` no va a `Recovery`, sino a `SetStatus`. De esta forma el robot registra el desenlace de la transacción y vuelve a `GetWork` para continuar con la siguiente.
 - Solo el **error fatal** (`FatalError`) escala a `Recovery`, que intenta recrear el contexto y, si lo logra (`Success`), regresa a `Init`.
@@ -799,7 +860,7 @@ Las transiciones anteriores están confirmadas contra la implementación (por ej
 
 El sub-workflow `KeepAlive` opera dentro de `GetWork`: la instancia mantiene el navegador y la sesión mientras espera nuevas solicitudes, sin abandonar el estado. Algunos robots sencillos (por ejemplo, DOWNLOAD_FILES y EMAIL_ALERT) inician directamente en `GetWork`.
 
-### 11.4 Responsabilidad de los estados
+### 10.4 Responsabilidad de los estados
 
 | Estado | Responsabilidad típica |
 |---|---|
@@ -810,10 +871,11 @@ El sub-workflow `KeepAlive` opera dentro de `GetWork`: la instancia mantiene el 
 | Recovery | Registrar excepción, limpiar/recrear contexto, reautenticar y reintentar. |
 | FinalState | Liberar recursos y finalizar. |
 
-<a id="12-framework-de-activities-del-core"></a>
-## 12. Framework de Activities del Core
+<a id="11-framework-de-activities-del-core"></a>
 
-### 12.1 Jerarquía
+## 11. Framework de Activities del Core
+
+### 11.1 Jerarquía
 
 ```mermaid
 classDiagram
@@ -842,7 +904,7 @@ classDiagram
     }
 ```
 
-### 12.2 BaseActivity
+### 11.2 BaseActivity
 
 - Obtiene y valida `RPAMessage`.
 - Asigna `StepName` desde `DisplayName`.
@@ -856,7 +918,7 @@ classDiagram
 
 La opción `IsStopActivityWhenTimeOut` intenta ejecutar la Activity en una tarea separada. En el código, llamadas de espera y propagación aparecen comentadas; el comportamiento debe verificarse con pruebas porque podría iniciar lógica asíncrona sin bloquear de forma correcta.
 
-### 12.3 BaseWebActivity
+### 11.3 BaseWebActivity
 
 - Contexto `RPAWebModel` con navegador y metadatos de sesión.
 - Diccionario de validaciones opcionales.
@@ -867,7 +929,7 @@ La opción `IsStopActivityWhenTimeOut` intenta ejecutar la Activity en una tarea
 - Creación, validación, reinicio y limpieza de Selenium Edge.
 - Cierre de procesos `msedge` y `msedgedriver` cuando se fuerza limpieza.
 
-### 12.4 Otras clases base
+### 11.4 Otras clases base
 
 | Clase | Contexto | Capacidades |
 |---|---|---|
@@ -877,7 +939,7 @@ La opción `IsStopActivityWhenTimeOut` intenta ejecutar la Activity en una tarea
 | `BaseTerminalActivity` | `RPATerminalModel` | Contexto de terminal. |
 | `BaseExternalWebActivity` | No implementado | Placeholder/compatibilidad. |
 
-### 12.5 Patrón de una CustomActivity
+### 11.5 Patrón de una CustomActivity
 
 ```csharp
 public sealed class ExampleActivity : BaseActivity
@@ -903,27 +965,48 @@ public sealed class ExampleActivity : BaseActivity
 
 El estándar separa la adaptación WWF (`ExecuteActivity`/`ExecuteCustomActivity`) de la lógica testeable (`RunContext`), con constructor público vacío y constructor `internal` para pruebas.
 
-<a id="13-automatizacion-web-y-ciclo-de-vida-del-navegador"></a>
-## 13. Automatización web y ciclo de vida del navegador
+<a id="12-automatizacion-web-y-ciclo-de-vida-del-navegador"></a>
 
-### 13.1 Modos de navegador
+## 12. Automatización web y ciclo de vida del navegador
 
-| Modo | Evidencia | Estado |
+### 12.1 Modos de navegador
+
+| Modo | Componentes | Estado |
 |---|---|---|
 | Selenium Edge | `OpenQA.Selenium`, `WebDriver`, helpers Selenium y EdgeDriver | Mecanismo principal actual. |
 | IE/MSHTML/SHDocVw | `mshtml`, `Interop.SHDocVw`, helpers y BAT heredados | Compatibilidad histórica. |
 | Navegador interno | `RPAHelperBrowserInternal` | Disponible según UDC/robot. |
 
-### 13.2 Creación y limpieza de Edge
+### 12.2 Creación y limpieza de Edge
 
 1. Construir `RPAWebModel` con tipo Selenium Edge.
 2. Invocar helper de creación y capturar IDs de procesos.
 3. Reintentar y distinguir errores de driver.
 4. Al limpiar: `Quit`, `Dispose`, liberar COM y eliminar procesos residuales.
 
-El changelog confirma actualización automática de EdgeDriver y una fuente alternativa administrada. La versión mayor del driver debe coincidir con la versión mayor de Edge.
+El RPADroid Shell actualiza EdgeDriver de forma automática y dispone de una fuente alternativa administrada. La versión mayor del driver debe coincidir con la versión mayor de Edge.
 
-### 13.3 Interacción con el DOM
+### 12.3 Fallas al abrir Edge
+
+Desde la versión 3.1.0.2, una falla al abrir Edge no deja la instancia detenida en un mensaje. El helper `RPAHelperBrowserSelenium` la trata así:
+
+1. **Reintento único ante una falla pasajera.** Solo se reintenta cuando el error puede ser momentáneo: el navegador se cerró durante el arranque («Chrome instance exited») o el controlador no logró crear la sesión («session not created»). La incompatibilidad de versiones entre Edge y EdgeDriver es permanente y no se reintenta, aunque también contenga «session not created».
+2. **Liberación del controlador.** Si el intento falla, se cierran la sesión y el servicio de EdgeDriver, y con ellos el navegador que hubiera alcanzado a abrir, para no dejar procesos del controlador con el puerto o el perfil ocupados.
+3. **Versiones en el error.** El mensaje incluye la versión de Edge, la de EdgeDriver y si Edge tiene una actualización descargada pendiente de aplicar. Edge señala esa actualización con el archivo `new_msedge.exe` junto a `msedge.exe`, el mismo criterio que usa el BAT de reinicio antes de iniciar el Shell.
+4. **Alerta que se cierra sola.** La alerta del error no es modal y se cierra después de los segundos indicados en el UDC `EDGE_ALERT_AUTO_CLOSE_SECONDS`. Si el UDC no está disponible, se usa el parámetro `EdgeAlertAutoCloseSeconds` del archivo de configuración y, en último caso, 60 segundos. El valor 0 omite la alerta y solo registra el error; los valores válidos van de 5 a 600.
+
+### 12.4 Carga de páginas y esperas
+
+Tres UDC permiten ajustar cómo EdgeDriver espera la carga de una página: `EDGE_DRIVER_PAGE_LOAD_STRATEGY` (`Normal`, `Eager` o `None`), `EDGE_DRIVER_PAGE_LOAD_TIMEOUT_SECONDS` y `EDGE_DRIVER_SCRIPT_TIMEOUT_SECONDS`. Con sus valores predeterminados (vacío y 0), el driver conserva su comportamiento habitual. El helper `RPAHelperBrowserSelenium` los aplica al crear el navegador mediante `SetPageLoadStrategy` y `SetDriverTimeouts`.
+
+Dos parámetros del archivo de configuración reducen el trabajo de las esperas sin cambiar su duración total:
+
+- `WebBrowser.WaitPollingMilliseconds` (100 ms de forma predeterminada) es el intervalo con el que `WaitWebBrowser` revisa si la página está lista; el tiempo máximo sigue definido en segundos por la actividad.
+- `WebBrowser.EventSessionMilliseconds` (15 ms de forma predeterminada) es la pausa que `RPAUtils.ApplicationDoEvents` intercala entre los ciclos de eventos de la interfaz, para que una espera no procese eventos sin pausa ni consuma procesador de forma continua.
+
+**Validación del sitio (`ValidateWebSite.xaml`).** Este subworkflow compartido del Core comprueba, después de cada evento (por ejemplo, un clic o la carga de una URL), que el sitio no muestre un error conocido. Usa `WaitUntilConditionActivity` para buscar en el HTML la expresión regular `WEBSITE_SERVER_ERROR` durante los segundos de `WAITING_SECONDS`, neutraliza las alertas de JavaScript con el script `DISABLE_JAVASCRIPT_ALERT` y, ante un error, reintenta cargando `URL_BASE` las veces indicadas en el valor C de `WAITING_SECONDS`. El mensaje del sitio se informa con la frase `WEBSITE_MESSAGE`. Todos estos parámetros pertenecen al paquete UDC de cada RPA (`[SERVICIO]_RPA_DEF`). Con el parámetro opcional `COMPLETE_WHEN_NO_MATCH` del paquete UDC del RPA (`[SERVICIO]_RPA_DEF`) en `TRUE`, la validación termina en cuanto la primera lectura del HTML no contiene ninguna de esas expresiones, en lugar de esperar todo el tiempo configurado; sin el parámetro, o en `FALSE`, conserva el comportamiento habitual. El subworkflow ya no repite la validación con `ValidateRegexMatchWithHTMLActivity` después de cargar la URL, porque `WaitUntilConditionActivity` cubre esa comprobación.
+
+### 12.5 Interacción con el DOM
 
 - Identificación por Id, atributo, XPath, regex y HTML/iframe.
 - Click con espera, click sin espera y click con validación.
@@ -931,17 +1014,18 @@ El changelog confirma actualización automática de EdgeDriver y una fuente alte
 - Selección de checkbox.
 - Extracción de tablas, imágenes, HTML, XML y regex.
 - JavaScript antes y después de la Activity.
-- Control de alertas, popups, campos dinámicos y título.
+- Control de alertas, popups, campos dinámicos y título. El cierre automático de alertas de JavaScript se controla con el UDC `CLOSE_JAVASCRIPT_ALERT`; con `SKIP_CLOSE_JAVASCRIPT_ALERT` habilitado, se omite en las cinco activities que solo leen el DOM (`ExtractDataActivity`, `GetElementValueActivity`, `ValidateElementActivity`, `ValidateRegexMatchWithHTMLActivity` y `WaitUntilConditionActivity`), porque por su implementación no pueden abrir alertas. Cada activity lo indica con la propiedad `IsPopupCloseRequired` de `BaseWebActivity`.
 - Validación del documento y del sitio.
 
-### 13.4 Cambios externos y robustez
+### 12.6 Cambios externos y robustez
 
 Un cambio externo puede afectar identificadores, DOM, autenticación, sesión expirada, popups, formularios o reportes. La mitigación combina selectores configurables por UDC, regex tolerantes, errores conocidos, reintentos, recarga de URL y recuperación de sesión.
 
-<a id="14-modelo-de-datos-y-contexto-de-ejecucion"></a>
-## 14. Modelo de datos y contexto de ejecución
+<a id="13-modelo-de-datos-y-contexto-de-ejecucion"></a>
 
-| Objeto | Papel | Datos observados |
+## 13. Modelo de datos y contexto de ejecución
+
+| Objeto | Papel | Datos principales |
 |---|---|---|
 | `RPAMessage` | Contexto mutable del workflow/tarea | RPAInfo, éxito, mensajes, step, debug, retries, timeout, keep-alive, cancelación, progreso y navegador. |
 | `RPAInfoRequest` | DTO interno de solicitud | RowId, RequestId, IdService, prioridad, estado, XMLRequest, XMLResponse, XmlResult, ExtendedProperty, usuario y tiempos. |
@@ -952,7 +1036,7 @@ Un cambio externo puede afectar identificadores, DOM, autenticación, sesión ex
 | `RPAContextModel` | Contenedor de contexto | TaskId, tipo y objeto para reutilización/limpieza. |
 | `RPAUserShellInfo` | Identidad y diagnóstico | Usuario, certificado, custom credentials, ExtendedProperties, versión, equipo, IP, CPU, RAM, red, SO y ambiente. |
 
-### 14.1 RPAMessage como bus de contexto
+### 13.1 RPAMessage como bus de contexto
 
 `RPAMessage` es un **context object** compartido. Las Activities lo reciben por `InOutArgument`, lo actualizan y permiten que el Shell observe progreso y errores sin acoplar cada Activity a la interfaz.
 
@@ -963,10 +1047,11 @@ Un cambio externo puede afectar identificadores, DOM, autenticación, sesión ex
 - El XML result debe permanecer válido incluso ante error.
 - Datos sensibles deben excluirse de logs.
 
-<a id="15-configuracion-udc"></a>
-## 15. Configuración UDC
+<a id="14-configuracion-udc"></a>
 
-### 15.1 Familias por servicio
+## 14. Configuración UDC
+
+### 14.1 Familias por servicio
 
 | Familia | Visibilidad | Contenido |
 |---|---|---|
@@ -979,7 +1064,7 @@ Un cambio externo puede afectar identificadores, DOM, autenticación, sesión ex
 | `COMMAND_CONFIGURATION` | Modelo/sentencia | Registro de `HTMLCommand` y correlativo. |
 | `EXPIRATION` | Global/servicio | Vigencia para reutilizar resultados. |
 
-### 15.2 Parámetros esenciales de `[SERVICIO]_RPA_DEF`
+### 14.2 Parámetros esenciales de `[SERVICIO]_RPA_DEF`
 
 | UDCID | Función | Riesgo |
 |---|---|---|
@@ -998,10 +1083,16 @@ Un cambio externo puede afectar identificadores, DOM, autenticación, sesión ex
 | `CAPTCHA_AUTOMATIC` | Modo automático/manual. | Espera indefinida o uso no autorizado. |
 | `CAPTCHA_RETRY` | Reintentos de captcha. | Bloqueos o costo excesivo. |
 | `AUTOMATIC_WEB_CERTIFICATE` | Selección automática de certificado. | Selección errónea o intervención. |
+| `URL_BASE` | URL con la que `ValidateWebSite.xaml` vuelve a cargar el sitio al reintentar. | Recarga en una página incorrecta. |
+| `WAITING_SECONDS` | Validación del sitio después de cada evento, como un clic o la carga de una URL. Valor A: segundos de espera; valor B: habilita (`TRUE`, predeterminado) o deshabilita la validación; valor C: reintentos (1 de forma predeterminada; -1 no reintenta). | Esperas largas o errores del sitio que no se detectan. |
+| `WEBSITE_SERVER_ERROR` | Expresión regular con los mensajes de error conocidos del sitio. | Errores no detectados o falsos positivos. |
+| `WEBSITE_MESSAGE` | Frase con la que se antepone el mensaje que devolvió el sitio en el resultado del RPA. | Mensaje poco claro para el usuario. |
+| `DISABLE_JAVASCRIPT_ALERT` | Script que se ejecuta en la página para neutralizar las alertas de JavaScript durante la validación. | Una alerta del sitio detiene la validación. |
+| `COMPLETE_WHEN_NO_MATCH` | Opcional. Con `TRUE`, `ValidateWebSite.xaml` termina en cuanto el HTML no contiene ninguna expresión de error, sin esperar todo el tiempo configurado (`FALSE` si no existe). | Con `TRUE`, un error del sitio que aparece después de la primera lectura del HTML no se detecta en esa validación. |
 | `UDC_CONFIG_XML_RESPONSE` | Mapeo de respuesta. | Resultado vacío/incompleto. |
 | `UDC_CONFIG_RESULT_VALIDATION` | Validación de clonación. | Reutilización incorrecta. |
 
-### 15.3 Parámetros globales relevantes
+### 14.3 Parámetros globales relevantes
 
 | UDCID | Función |
 |---|---|
@@ -1012,19 +1103,69 @@ Un cambio externo puede afectar identificadores, DOM, autenticación, sesión ex
 | `SAVE_LOG_RESULT` | Persistencia/retención de log. |
 | `RPA_SERVICE_DEBUG_ENABLE` | Trazas del servicio. |
 | `RPA_MONITOR_ROOM_ENABLE` | Heartbeat y control remoto. |
-| `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` | Frecuencia/timeout de heartbeat. |
+| `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` | Tiempo, en segundos, después del cual un heartbeat se considera vencido (30 s si no está configurado). |
+| `RPA_MONITOR_ROOM_HEARTBEAT_INTERVAL` | Segundos entre dos heartbeats del Shell (10 de forma predeterminada; entre 5 y la mitad de `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT`). Versión 3.1.0.1. |
+| `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN` | Margen, en segundos, sobre `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` para marcar detenido un Shell sin heartbeat (40 si el UDC falta o no es válido). Versión 3.1.0.1. |
+| `RPA_MONITOR_ROOM_ACTION_POLL_SECONDS` | Segundos entre dos búsquedas de acciones del Command Center, independientes del heartbeat (5 de forma predeterminada). Versión 3.1.0.1. |
+| `RPA_MONITOR_ROOM_ACTION_RETRY` | Intentos de una acción del Command Center; al superarlos, la acción termina en `WARNING` (3 de forma predeterminada). Versión 3.1.0.1. |
+| `RPA_EMPTY_QUEUE_WAIT_MILLISECONDS` | Espera, en milisegundos, antes de volver a consultar la cola cuando no hay solicitudes; 0 conserva el comportamiento sin espera. Versión 3.1.0.1. |
 | `RPA_MONITOR_ROOM_LOG` | Adjuntar log/XML al heartbeat. |
 | `RPA_MONITOR_ROOM_REQUEST_QUEUE` | Limpieza de requests antiguos. |
 | `RPA_MONITOR_ROOM_ACTION_EXPIRATION` | Expiración de acciones. |
 | `RPA_SHELL_RUNTIME_PATH` | Ruta raíz del runtime. |
 | `RPA_SHELL_VERSION_ENABLE` | Gestor de versiones. |
 | `RPA_SHELL_VERSION_ALLOWED_EXTENSIONS` | Extensiones permitidas. |
+| `RPA_SHELL_VERSION_UPLOAD_METHOD` | Método con el que el RPA Command Center envía los archivos de una versión del Shell: `COMPRESSION_DEFAULT` (predeterminado; comprime el servidor), `COMPRESSION_BROWSER` (comprime el navegador y envía un solo paquete) o `COMPRESSION_CHUNK` (reservado; hoy se envía como `COMPRESSION_DEFAULT`). |
+| `RPA_SHELL_VERSION_UPDATE_METHOD` | Método con el que `Apptividad.Ozono.RPA.Updater` aplica una versión: `BATCH_SCRIPT` (predeterminado), `SHELL_STARTUP` o `STANDALONE_APPLIER`. Un valor ausente o no reconocido usa `BATCH_SCRIPT`. |
 | `SCHEDULE_RESTART_BAT` | Reinicio programado. |
 | `STOP_ACTIVITY_WHEN_TIMEOUT` | Control ante timeout. |
 | `WAIT_SECONDS_TO_START_RPA_INSTANCE` | Espaciado al iniciar instancias. |
 | `VALIDATE_SECONDS_TO_SHELL_RUN` | Ventana para determinar Shell activo. |
+| `MAXIMO_RPA_ACTIVOS` | Máximo de RPA en ejecución; al alcanzarlo, el inicio de sesión desatendido termina con el código 12. |
+| `SKIP_CLOSE_JAVASCRIPT_ALERT` | Omite el cierre automático de alertas y ventanas emergentes de JavaScript solo en las activities web de solo lectura, cuando `CLOSE_JAVASCRIPT_ALERT` está habilitado. Admite un valor por servicio (`[SERVICIO]_RPA_DEF`) que tiene prioridad sobre el general; `FALSE` de forma predeterminada. |
+| `EDGE_DRIVER_PAGE_LOAD_STRATEGY` | Estrategia de carga de página de EdgeDriver: `Normal`, `Eager` o `None`. Vacío conserva el predeterminado de Selenium (`Normal`). |
+| `EDGE_DRIVER_PAGE_LOAD_TIMEOUT_SECONDS` | Tiempo límite explícito de carga de página de EdgeDriver, en segundos; 0 conserva el predeterminado del driver. |
+| `EDGE_DRIVER_SCRIPT_TIMEOUT_SECONDS` | Tiempo límite explícito de los scripts asincrónicos de EdgeDriver, en segundos; 0 conserva el predeterminado del driver. |
+| `EDGE_ALERT_AUTO_CLOSE_SECONDS` | Segundos que permanece visible la alerta de una falla al abrir Edge; 0 omite la alerta (de 5 a 600; 60 de forma predeterminada). Versión 3.1.0.2. |
 
-### 15.4 ExtendedProperties
+### 14.4 Parámetros de recuperación, supervisión y sesión
+
+Estos parámetros de `OZONO_RPA_CONFIG` usan varios valores de la misma fila. Están desactivados de forma predeterminada y el Shell los lee al iniciar sesión; un valor fuera de rango se reemplaza por el predeterminado y se registra. Están disponibles desde la versión 3.1.0.2.
+
+**`SHELL_REBOOT_AFTER_CANCELLATION`.** Recupera una instancia KeepAlive que el sistema canceló por una causa recuperable.
+
+| Valor | Función | Rango y valor predeterminado |
+|---|---|---|
+| A | Habilita la función. | `FALSE` |
+| B | Espera antes de la primera recuperación, en segundos. | 5 a 600; 30 |
+| C | Espera máxima entre recuperaciones, en segundos. | Desde B hasta 3600; 300 |
+| D | Factor de incremento de la espera. | 1 a 4; 2 |
+| E | Recuperaciones permitidas por servicio en la ventana de control. | 1 a 20; 4 |
+| F | Duración de la ventana de control, en minutos. | 10 a 1440; 60 |
+| G | Servicios habilitados (`IdService` separados por punto y coma). | Vacío: no recupera ninguno |
+
+**`SHELL_SUPERVISOR_ACTIVITY`.** Vigila el avance de las instancias KeepAlive e inicia el supervisor externo del Shell.
+
+| Valor | Función | Rango y valor predeterminado |
+|---|---|---|
+| A | Habilita la función. | `FALSE` |
+| B | Servicios supervisados (`IdService` separados por punto y coma). | Vacío: no supervisa ninguno |
+| C | Intervalo de supervisión, en segundos. | 30 a 600; 60 |
+| D | Minutos sin avances para considerar detenida una instancia. Debe superar el tiempo de espera de los servicios externos. | 5 a 120; 15 |
+| E | Período de gracia al iniciar una instancia o cuando el servicio queda sin instancias, en minutos. | 1 a 60; 5 |
+| F | Espera para que termine la cancelación de una instancia detenida antes de crear otra, en segundos. | 10 a 600; 60 |
+| G | Reinicios permitidos por servicio en la ventana de control. | 1 a 20; 3 |
+| H | Duración de la ventana de control, en minutos. | 10 a 1440; 60 |
+
+**`KEEP_ACTIVE_WINDOWS_SESSION`.** Mantiene activa una sesión de Windows conectada mientras no se usa.
+
+| Valor | Función | Valor predeterminado |
+|---|---|---|
+| A | Habilita la función. | `FALSE` |
+| B | Intervalo, en milisegundos (mínimo 10000). El tiempo entre dos movimientos puede llegar al doble de este valor, por lo que debe ser menor que la mitad del tiempo de inactividad de la política. | 60000 |
+| C | Habilita el registro de diagnóstico. | `FALSE` |
+
+### 14.5 ExtendedProperties
 
 Permiten que una instancia tome únicamente las solicitudes compatibles. Los filtros se declaran bajo `ExtendedProperties/RpaRequestFilters` como filas `ROW`. Cada fila define un `Path` (una expresión XPath completa sobre `XMLREQUEST`), un `Operator` y un `Value`. El procedimiento de selección traduce `EQUALS` a `IN` y `NOT_EQUALS` a `NOT IN`. Cuando el `Value` contiene una lista separada por comas, se evalúa como conjunto.
 
@@ -1043,10 +1184,11 @@ Sin filtros adicionales, el criterio predeterminado es el servicio (`RPAIdServic
 
 Estos filtros viajan en la columna `EXTENDEDPROPERTIES` de la tabla `RPA` (por instancia) y también se reciben como parámetro del procedimiento de selección. La combinación de los filtros propios y los de las demás instancias en ejecución determina qué solicitud toma cada instancia.
 
-<a id="16-attachments-documentos-pdf-excel-y-archivos"></a>
-## 16. Attachments, documentos, PDF, Excel y archivos
+<a id="15-attachments-documentos-pdf-excel-y-archivos"></a>
 
-### 16.1 Attachments
+## 15. Attachments, documentos, PDF, Excel y archivos
+
+### 15.1 Attachments
 
 - Descarga y validación de attachments de TTY/Ozono.
 - Filtros por tipo, modelo, fecha, extensión y tamaño.
@@ -1057,7 +1199,7 @@ Estos filtros viajan en la columna `EXTENDEDPROPERTIES` de la tabla `RPA` (por i
 - Carga por HTML input o diálogo nativo.
 - Logs y capturas como attachments técnicos.
 
-### 16.2 PDF
+### 15.2 PDF
 
 | Librería | Uso |
 |---|---|
@@ -1068,11 +1210,11 @@ Estos filtros viajan en la columna `EXTENDEDPROPERTIES` de la tabla `RPA` (por i
 
 `SplitPDFActivity` identifica páginas iniciales por regex, crea documentos de destino y copia páginas hasta la siguiente coincidencia. Si solo genera un archivo, lo elimina porque no hubo división útil.
 
-### 16.3 Excel
+### 15.3 Excel
 
 Los XAML y el código referencian FlexCel y modelos Excel. Las Activities obtienen plantillas, agregan datos y administran workbooks. `BaseExcelActivity` contiene cierre explícito para prevenir procesos huérfanos.
 
-### 16.4 Sistema de archivos y rutas
+### 15.4 Sistema de archivos y rutas
 
 - `C:\Apptividad\Runtime\` — raíz operativa.
 - `C:\Apptividad\Runtime\RPADroid\` — instalación fija del Shell.
@@ -1084,10 +1226,11 @@ Los XAML y el código referencian FlexCel y modelos Excel. Las Activities obtien
 
 Las rutas absolutas reducen portabilidad. La guía advierte que mover `C:\Apptividad\Runtime\RPADroid` puede romper carga de librerías y scripts.
 
-<a id="17-captcha-y-aprovisionamiento"></a>
-## 17. Captcha y aprovisionamiento
+<a id="16-captcha-y-aprovisionamiento"></a>
 
-### 17.1 Modos
+## 16. Captcha y aprovisionamiento
+
+### 16.1 Modos
 
 | Modo | Componentes | Comportamiento |
 |---|---|---|
@@ -1095,7 +1238,7 @@ Las rutas absolutas reducen portabilidad. La guía advierte que mover `C:\Apptiv
 | Automático directo | `ResolveCaptchaActivity`, Decaptcha | Captura metadata/imagen, consume servicio y escribe solución. |
 | Aprovisionado | Enqueue/Get/Process/SetProvisioning | Encola captcha, un proceso lo resuelve y el robot consulta/actualiza estado. |
 
-### 17.2 Parámetros y seguridad
+### 16.2 Parámetros y seguridad
 
 - Compañía/owner y service key.
 - Reintentos y mayúsculas.
@@ -1106,10 +1249,11 @@ Las rutas absolutas reducen portabilidad. La guía advierte que mover `C:\Apptiv
 
 Service keys y credenciales deben enmascararse y nunca aparecer en logs de texto plano.
 
-<a id="18-certificados-firma-digital-y-agente-gaudi"></a>
-## 18. Certificados, firma digital y Agente GAUDI
+<a id="17-certificados-firma-digital-y-agente-gaudi"></a>
 
-### 18.1 Componentes externos
+## 17. Certificados, firma digital y Agente GAUDI
+
+### 17.1 Componentes externos
 
 Agente GAUDI es una aplicación del Banco Central de Costa Rica utilizada por los procesos CIC para autenticar mediante firma digital. No pertenece a Apptividad.
 
@@ -1120,7 +1264,7 @@ Agente GAUDI es una aplicación del Banco Central de Costa Rica utilizada por lo
 - PIN asociado al usuario/certificado.
 - Sitio CIC/SUGEF que solicita autenticación.
 
-### 18.2 Relación usuario-máquina-certificado
+### 17.2 Relación usuario-máquina-certificado
 
 ```mermaid
 flowchart LR
@@ -1134,20 +1278,21 @@ flowchart LR
 
 La capacitación describe un patrón de una máquina por usuario y por certificado. Ejecutar el perfil en otra máquina con otra tarjeta puede impedir la autenticación.
 
-### 18.3 Automatización y PIN
+### 17.3 Automatización y PIN
 
-- `LoadUrlAndCertificateSelectionActivity` carga URL y automatiza selección de certificado.
+- `LoadUrlAndCertificateSelectionActivity` carga URL y automatiza selección de certificado. Desde la versión 3.1.0.2, valida los datos del certificado (nombre y PIN) sin abrir mensajes modales: si faltan, registra el error y la instancia no queda detenida esperando a una persona. La búsqueda de la ventana de selección con UI Automation se cancela ante cualquier salida de la actividad, de modo que la ventana no queda abierta.
 - `AuthenticateDigitalSignatureActivity` opera GAUDI con UI Automation.
 - `UpdateWebCertificatePINActivity` actualiza el PIN cuando está permitido.
 - `SignFileActivity` firma PDF con certificado.
 - Subworkflows GAUDI validan conexión, autenticación y estado.
 
-El changelog indica validación de cifrado de `RPA_WEBCERTIFICATE_PIN`: texto plano genera alerta, cifrado permite inicio y ausencia se trata como opcional.
+El RPADroid Shell valida el cifrado de `RPA_WEBCERTIFICATE_PIN`: el texto plano genera una alerta, el valor cifrado permite el inicio y la ausencia del valor se trata como opcional.
 
-<a id="19-monitoreo-logs-heartbeat-y-command-center"></a>
-## 19. Monitoreo, logs, heartbeat y Command Center
+<a id="18-monitoreo-logs-heartbeat-y-command-center"></a>
 
-### 19.1 Fuentes de observabilidad
+## 18. Monitoreo, logs, heartbeat y Command Center
+
+### 18.1 Fuentes de observabilidad
 
 | Fuente | Alcance |
 |---|---|
@@ -1161,8 +1306,10 @@ El changelog indica validación de cifrado de `RPA_WEBCERTIFICATE_PIN`: texto pl
 | Watchman | Excepciones y configuración. |
 | Correo | Alertas con contexto y diagnóstico. |
 | Monitor Room | Heartbeat, estado, acciones e históricos. |
+| `CloseIEAndRestartRPAShell <fecha>.log` | Bitácora diaria del BAT de reinicio, con el resultado de cada ejecución y el estado de la sesión de Windows. |
+| `RPASupervisor.log` | Decisiones del supervisor externo (versión 3.1.0.2). |
 
-### 19.2 Heartbeat y control remoto
+### 18.2 Heartbeat y control remoto
 
 ```mermaid
 sequenceDiagram
@@ -1171,26 +1318,45 @@ sequenceDiagram
     participant DB as Monitor Room DB
     participant CC as Command Center
 
-    loop Cada intervalo
+    loop Cada RPA_MONITOR_ROOM_HEARTBEAT_INTERVAL
         Shell->>Service: InsertRPAMonitorRoomRPAShell
         Service->>DB: Guardar heartbeat/diagnóstico
-        CC->>Service: Consultar shells y cola
-        Service-->>CC: Estado actual
+    end
+    loop Cada RPA_MONITOR_ROOM_ACTION_POLL_SECONDS
         Shell->>Service: Obtener acciones pendientes
         Service-->>Shell: Reiniciar/cancelar/log/captura/mensaje
-        Shell->>Service: Marcar acción completada
+        Shell->>Service: Marcar acción COMPLETED o WARNING
     end
+    CC->>Service: Consultar shells, última acción y cola
+    Service-->>CC: Estado actual
 ```
 
-**Mecanismo del latido.** El reloj del latido es un hilo de fondo del Shell, `RPADroid.RPAMonitorRoomRequestTask`, que se ejecuta cada `HeartBeatTimeOut` segundos (con un mínimo de 30 s) mientras el UDC `RPA_MONITOR_ROOM_ENABLE` esté activo. En cada ciclo, a través de la fachada WCF `RPAHeartBeat`, el Shell realiza tres acciones: escribe el estado de la instancia en `RPA` con `RPA_INSERT` (método `InsertRPAStatusByName`, valor `RUNNING`); registra el latido del Shell en `RPA_MONITOR_ROOM_RPASHELL` con `RPA_MONITOR_ROOM_RPASHELL_INSERT` (método `HeartBeatDroid`, que fija `HeartBeat` a la hora actual); y consulta y cierra las acciones remotas pendientes (tabla `RPA_MONITOR_ROOM_ACTIONS`, transición `PENDING` → `COMPLETED`). Durante el procesamiento de una solicitud, `UpdateProgressRPATask` se ejecuta además en cada actividad del workflow: refresca el estado de la instancia (`RUNNING`, o `BUSY` si hay una solicitud asignada) y verifica la cancelación cooperativa de la tarea. `RPAHeartBeat` es solo la fachada de cliente WCF; no tiene temporizador propio.
+**Mecanismo del latido.** El latido lo envía un hilo de fondo del Shell, `RPADroid.RPAMonitorRoomRequestTask`, mientras el UDC `RPA_MONITOR_ROOM_ENABLE` esté activo. Desde la versión 3.1.0.1, el hilo usa dos relojes independientes:
 
-Acciones observadas: `PREPARE_AND_RUN`, `RESTART`, `RESTART_MACHINE`, `KILL_SESSION`, `KILL_ALL_SESSIONS`, `CLOSE_RPA_DROID_SHELL`, envío de logs/captura y mensajes al escritorio.
+- **Latido**, cada `RPA_MONITOR_ROOM_HEARTBEAT_INTERVAL` segundos (10 de forma predeterminada; el Shell limita el valor entre 5 s y la mitad de `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT`). A través de la fachada WCF `RPAHeartBeat`, escribe el estado de la instancia en `RPA` con `RPA_INSERT` (método `InsertRPAStatusByName`, valor `RUNNING`) y registra el latido del Shell en `RPA_MONITOR_ROOM_RPASHELL` con `RPA_MONITOR_ROOM_RPASHELL_INSERT` (método `HeartBeatDroid`).
+- **Búsqueda de acciones**, cada `RPA_MONITOR_ROOM_ACTION_POLL_SECONDS` segundos (5 de forma predeterminada), contados desde el inicio de cada búsqueda y sin esperar al siguiente latido. El Shell sigue informando que está activo aunque tenga un mensaje abierto en pantalla.
+
+Durante el procesamiento de una solicitud, `UpdateProgressRPATask` se ejecuta además en cada actividad del workflow: refresca el estado de la instancia y verifica la cancelación cooperativa de la tarea. `RPAHeartBeat` es solo la fachada de cliente WCF; no tiene temporizador propio. Al cerrarse, el Shell registra un solo estado `STOPPED`.
+
+**Atención de las acciones.** Cada acción se ejecuta una sola vez. Si el servicio no confirma una acción ya ejecutada, el Shell repite solo la confirmación, sin repetir la acción. Al superar los intentos del UDC `RPA_MONITOR_ROOM_ACTION_RETRY` (3 de forma predeterminada), la acción deja de ejecutarse, termina en `WARNING` y el motivo queda en la columna `EXTENDEDPROPERTY`. La tabla `RPA_MONITOR_ROOM_ACTIONS` guarda, con el reloj del servidor de base de datos, la hora en que el Shell atendió cada acción (`ATTENDEDDATE`) y la hora en que terminó (`COMPLETEDDATE`). El Shell registra en su log una línea por cada acción atendida, con su resultado, y los identificadores de acción mayores que 2 147 483 647 se manejan como `long`.
+
+Acciones: `PREPARE_AND_RUN`, `RESTART`, `RESTART_MACHINE`, `KILL_SESSION`, `KILL_ALL_SESSIONS`, `CLOSE_RPA_DROID_SHELL`, envío de logs/captura y mensajes al escritorio.
 
 **Implementación del Command Center.** La interfaz web del Command Center corresponde al controlador `RPAMonitorNEWController` (proyecto `Apptividad.OzonoStation.Web.UI`, carpeta `Controllers`) y sus vistas en `Views\RPAMonitorNEW`. El controlador consume el servicio a través del proxy `Apptividad.Ozono.RPAServiceProxy.RPA` —por ejemplo, `GetRPAMonitorRoomRPAShellResponse` para listar los Shells activos— y ofrece a los operadores las acciones `PREPARE_AND_RUN`, `RESTART`, `KILL_SESSION`, `KILL_ALL_SESSIONS`, `SEND_BY_EMAIL_LOGS` y `SEND_BY_EMAIL_SCREENSHOT`. Cada acción se registra en la tabla `RPA_MONITOR_ROOM_ACTIONS`, mientras que la lista de Shells y de servicios permitidos por usuario se obtiene de `RPA_MONITOR_ROOM_RPASHELL`.
 
+**Tabla de RPADroid Shell.** Desde la versión 3.1.0.1:
+
+- La columna *Última Acción* muestra la última acción de cada Shell e instancia en las últimas horas y su estado: pendiente (`PENDING`), completada (`COMPLETED`) o caducada (`EXPIRED`). La obtiene la operación `GetRPAMonitorRoomActionsLast` con el procedimiento `RPA_MONITOR_ROOM_ACTIONS_GET_LAST`, que solo lee datos.
+- La tabla consulta las instancias en ejecución una sola vez por página, en lugar de una vez por fila, e informa al paginador el total real de Shells.
+- Un Shell se marca detenido cuando su último latido supera `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` más el margen del UDC `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN`. La lista desplegable (`RPA_MONITOR_ROOM_RPASHELL_GET`) y la tabla paginada aplican el mismo margen. Con la configuración entregada (30 s de tiempo límite, 5 s de margen y latido cada 10 s), un Shell detenido se marca como tal en menos de 40 segundos.
+- El servicio lee los parámetros `INTERVALO_ULTIMA_CONSULTA` y `VALIDATE_SECONDS_TO_SHELL_RUN` de la fila privada de la aplicación, con una caché de 60 segundos.
+- Si el registro de una acción falla, el controlador informa el error a la pantalla en lugar de informar éxito.
+- El listado de versiones del Shell ya no transfiere el contenido de los instaladores; la descarga individual de cada versión lo sigue entregando.
+- El Shell informa en los datos del equipo (`PCDetails`) las versiones de Microsoft Edge y de MSEdgeDriver.
+
 **Los dos controladores de monitoreo.** Coexisten dos controladores: `RPAMonitorController` (anterior) y `RPAMonitorNEWController` (actual). Ambos obtienen el estado de las **instancias** desde la tabla `RPA` mediante la operación `GetRPARunning` (procedimiento `RPA_RUNNING_LIST_GET`): el anterior presenta una lista plana de droids (`GetRPAMonitorDroid`) y el actual, un detalle por instancia (`GetRPARunningListByRpaShell`). La diferencia es que el controlador actual añade una vista superior agrupada por **Shell**, alimentada por el **latido** (`GetMonitorRoomShell` → `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION` sobre `RPA_MONITOR_ROOM_RPASHELL`); ambas vistas se cruzan por la clave `UserName - UserPc - RpaVersion`. El estado de la instancia (`RPA`) y el latido del Shell (`RPA_MONITOR_ROOM_RPASHELL`) son ciclos distintos aunque compartan valores como `RUNNING`/`STOPPED`.
 
-### 19.3 Trazabilidad mínima recomendada
+### 18.3 Trazabilidad mínima recomendada
 
 - Timestamp con milisegundos.
 - Ambiente y compañía.
@@ -1202,16 +1368,17 @@ Acciones observadas: `PREPARE_AND_RUN`, `RESTART`, `RESTART_MACHINE`, `KILL_SESS
 - TechnicalMessage y stack trace.
 - Estado de navegador, sitio y cola.
 
-<a id="20-errores-resiliencia-reintentos-y-recuperacion"></a>
-## 20. Errores, resiliencia, reintentos y recuperación
+<a id="19-errores-resiliencia-reintentos-y-recuperacion"></a>
 
-### 20.1 Taxonomía
+## 19. Errores, resiliencia, reintentos y recuperación
+
+### 19.1 Taxonomía
 
 | Categoría | Ejemplos | Tratamiento |
 |---|---|---|
 | Configuración | UDC faltante, clase inválida, perfil sin rol | Fallar temprano y no tomar request. |
-| Infraestructura | WCF, DNS, VPN, SQL o disco | Reintento limitado, alerta y diagnóstico. |
-| Navegador/driver | Driver incompatible o proceso huérfano | Recrear, actualizar y limpiar. |
+| Infraestructura | WCF, DNS, VPN, SQL o disco | Reintento limitado, alerta y diagnóstico. Al iniciar el Shell, un código de salida identifica la causa. |
+| Navegador/driver | Driver incompatible, falla pasajera de arranque o proceso huérfano | Reintento único ante falla pasajera, liberación del controlador, alerta que se cierra sola y recreación de la instancia. |
 | Sitio externo | HTTP, DOM, indisponibilidad o sesión | Validar, recargar, reautenticar o detener. |
 | Certificado/GAUDI | Tarjeta, PIN o certificado | Pausa asistida, detener y alertar. |
 | Captcha | Servicio, solución o site key | Reintentar, feedback o modo manual. |
@@ -1219,11 +1386,11 @@ Acciones observadas: `PREPARE_AND_RUN`, `RESTART`, `RESTART_MACHINE`, `KILL_SESS
 | Workflow | Excepción, timeout o IsSuccessful=false | Recovery, persistir y liberar. |
 | Concurrencia | Duplicado, sesión compartida o lock | Correlación, filtros y límites. |
 
-### 20.2 Excepciones especializadas
+### 19.2 Excepciones especializadas
 
 El Core define excepciones específicas para timeout, certificados, worker cancelado, negocio, desktop/excel/web activities, EdgeDriver, mensajes nulos, configuración crítica, captcha, sesiones, Shell, navegador, sitio no disponible, usuario no autorizado y workflow. Esto permite recuperación dirigida y mensajes más precisos.
 
-### 20.3 Patrón de Recovery
+### 19.3 Patrón de Recovery
 
 ```mermaid
 flowchart TD
@@ -1240,12 +1407,27 @@ flowchart TD
     Q --> F[FinalState]
 ```
 
-`ValidateWorkingCorrectly` conserva la hora inicial de un error repetitivo y envía alerta cuando supera `MaxTimeRetryErrors`. El changelog también contempla notificaciones de recuperación.
+`ValidateWorkingCorrectly` conserva la hora inicial de un error repetitivo y envía alerta cuando supera `MaxTimeRetryErrors`. El RPADroid Shell también envía notificaciones de recuperación.
 
-<a id="21-seguridad"></a>
-## 21. Seguridad
+### 19.4 Recuperación automática del RPADroid Shell
 
-### 21.1 Controles observados
+Desde la versión 3.1.0.2, el Core agrega una recuperación por capas, que actúa de la más local a la más amplia. Las capas de recuperación y supervisión están desactivadas de forma predeterminada y se habilitan por UDC.
+
+| Capa | Qué resuelve | Mecanismo |
+|---|---|---|
+| Apertura del navegador | Una falla pasajera al abrir Edge. | Reintento único y liberación del controlador (sección 12). |
+| Instancia KeepAlive | Una instancia cancelada por el sistema. | `SHELL_REBOOT_AFTER_CANCELLATION`: la recrea con esperas crecientes y un límite por hora. |
+| Servicio | Una instancia que deja de avanzar o un servicio sin instancias. | `SHELL_SUPERVISOR_ACTIVITY`, vigilancia interna: cancela y crea otra instancia. |
+| Shell | Un Shell que termina sin cierre ordenado o que deja de responder. | Supervisor externo: ejecuta la tarea programada de reinicio. |
+| Equipo | Arranque diario o al iniciar sesión. | BAT de reinicio con comprobación del arranque (sección 21). |
+
+Ninguna capa actúa ante una cancelación pedida por el usuario, y cada una tiene su propio límite para evitar reinicios sin fin. El detalle de cada mecanismo está en la sección 9.
+
+<a id="20-seguridad"></a>
+
+## 20. Seguridad
+
+### 20.1 Controles de seguridad
 
 - Autenticación de usuario Shell mediante servicios Apptividad.
 - SSO/token en contexto de sesión.
@@ -1257,8 +1439,11 @@ flowchart TD
 - Restricción de extensiones de paquetes.
 - Validación de tamaño/extensión de attachments.
 - Segregación de DLL por cliente.
+- BAT de reinicio, detención y reanudación sin privilegios de administrador, y tarea programada sin privilegios más altos (`LeastPrivilege`).
+- Inicio de sesión desatendido que no reintenta una contraseña rechazada, para no bloquear la cuenta del RPA.
+- Inicio del Shell desde el BAT sin mostrar sus argumentos en la consola.
 
-### 21.2 Riesgos y recomendaciones
+### 20.2 Riesgos y recomendaciones
 
 - Mover credenciales/PIN a un almacén de secretos o cifrado ligado a máquina/usuario.
 - Enmascarar PII y secretos en logs, correo y heartbeat.
@@ -1268,12 +1453,14 @@ flowchart TD
 - Auditar acciones remotas con actor, motivo y resultado.
 - Mantener SBOM e inventario de vulnerabilidades.
 
-<a id="22-despliegue-instalacion-actualizacion-y-compatibilidad"></a>
-## 22. Despliegue, instalación, actualización y compatibilidad
+<a id="21-despliegue-instalacion-actualizacion-y-compatibilidad"></a>
 
-### 22.1 Publicación y estructura
+## 21. Despliegue, instalación, actualización y compatibilidad
+
+### 21.1 Publicación y estructura
 
 La guía describe un pipeline Jenkins para compilar y publicar RPADroid. El paquete base contiene archivos comunes y puede incluir ensamblados específicos de clientes, que deben eliminarse antes de entregar a otro cliente.
+
 ```text
 C:\Apptividad\Runtime\
 ├── RPADroid\
@@ -1281,8 +1468,12 @@ C:\Apptividad\Runtime\
 │   ├── Apptividad.Ozono.RPA.UI.exe.config
 │   ├── *.dll
 │   ├── workflows y recursos
-│   ├── @CloseRPAShellAndIE.bat
+│   ├── Apptividad.Ozono.RPA.Supervisor.exe
 │   ├── @CloseIEAndRestartRPAShell.bat
+│   ├── @CloseRPAShellAndIE.bat
+│   ├── @ResumeRPAShell.bat
+│   ├── @ConfigureInternetOptions.bat
+│   ├── TaskScheduler_RestartRPA.xml
 │   └── utilidades
 ├── Backups\
 ├── Logs\
@@ -1292,7 +1483,7 @@ C:\Apptividad\Runtime\
 └── RPAResultHTML\
 ```
 
-### 22.2 Proceso de actualización
+### 21.2 Proceso de actualización
 
 1. Detener Shell y navegadores mediante BAT.
 2. Respaldar versión actual.
@@ -1303,11 +1494,21 @@ C:\Apptividad\Runtime\
 7. Validar versión, login, seguridad y ejecución.
 8. Mantener rollback con backup.
 
-También se propone una tarea `RPA_RESTART` en Windows Task Scheduler para reinicio diario, además de UDC de programación diaria/semanal.
+El reinicio diario lo ejecuta la tarea programada `@RestartRPA` (ver la sección siguiente). También existen UDC de programación diaria/semanal.
 
 **Componente `Apptividad.Ozono.RPA.Updater`.** La aplicación de la actualización la realiza un ejecutable de consola independiente (`Apptividad.Ozono.RPA.Updater.exe`). Su punto de entrada distingue dos modos: en el modo normal ejecuta `UpdateRPAShellVersion.Run`, que descarga y prepara la nueva versión; en el modo aplicador (`RPAShellVersionApplier`) se ejecuta desde una carpeta temporal con un argumento específico y aplica los archivos sobre la instalación en uso, guiándose por un manifiesto (`RPAShellVersionUpdateManifest`). En el modo aplicador no consulta servicios ni configuraciones externas, lo que permite reemplazar los binarios del Shell mientras este está detenido. El control de versiones se apoya en los procedimientos `RPA_SHELL_VERSION_*`.
 
-### 22.3 Compatibilidad
+**Métodos de aplicación.** El UDC `RPA_SHELL_VERSION_UPDATE_METHOD` define quién copia los archivos de la versión. Los tres métodos parten del mismo manifiesto, que registra el nombre, el tamaño y la suma de verificación de cada archivo: antes de copiar se comprueba el origen contra el manifiesto, se respalda lo que se va a sustituir, cada archivo copiado se verifica y, si algo falla, se restaura lo ya copiado.
+
+| Valor | Quién copia los archivos | Consideración |
+|---|---|---|
+| `BATCH_SCRIPT` (predeterminado) | Un archivo de comandos que se ejecuta cuando el actualizador termina. | Es el comportamiento histórico; también se usa si el UDC falta o no se reconoce. |
+| `SHELL_STARTUP` | El propio Shell, como primera instrucción de su arranque. | No puede reemplazar el ejecutable del Shell; ese archivo queda pendiente y la versión se marca como aplicada en parte. |
+| `STANDALONE_APPLIER` | El mismo actualizador, copiado a una carpeta temporal y lanzado con el argumento de aplicación. | Puede reemplazar cualquier archivo, incluido el propio actualizador. |
+
+**Publicación desde el RPA Command Center.** El UDC `RPA_SHELL_VERSION_UPLOAD_METHOD` define cómo la pantalla envía los archivos de una versión nueva. Con `COMPRESSION_DEFAULT` (predeterminado), los archivos viajan sin comprimir y el servidor los comprime, por lo que una versión grande puede superar el límite de tamaño de solicitud de ASP.NET (`maxRequestLength`). Con `COMPRESSION_BROWSER`, el navegador comprime los archivos y envía un solo paquete. `COMPRESSION_CHUNK` está reservado: la pantalla lo reconoce, pero hoy envía los archivos como `COMPRESSION_DEFAULT`.
+
+### 21.3 Compatibilidad
 
 | Componente | Requisito/estado |
 |---|---|
@@ -1319,12 +1520,44 @@ También se propone una tarea `RPA_RESTART` en Windows Task Scheduler para reini
 | Red | Servicios Apptividad, sitio objetivo, driver, SMTP/IMAP y VPN cuando aplique. |
 | Sesión | Sesión Windows interactiva para UI Automation, certificado y navegador. |
 
-Se identifican versiones de RPADroid como 3.0.3.8 y 3.0.3.6. El código contiene cambios de 2026, pero sin metadatos de ensamblado no se puede asignar una versión única.
+El `ChangeLog.txt` del Shell registra las versiones de RPADroid hasta la 3.1.0.2: la 3.1.0.1 incorpora las mejoras del RPA Command Center y la 3.1.0.2, la estabilidad del inicio, la recuperación automática y la supervisión. Las versiones 3.0.3.8 y 3.0.3.6 siguen identificadas en instalaciones existentes.
 
-<a id="23-rendimiento-concurrencia-capacidad-y-escalabilidad"></a>
-## 23. Rendimiento, concurrencia, capacidad y escalabilidad
+### 21.4 Reinicio, detención y reanudación del RPADroid Shell
 
-### 23.1 Modelo de escalamiento
+El paquete incluye cuatro archivos BAT y la definición de la tarea programada. Todos se ejecutan sin privilegios de administrador y leen sus carpetas del archivo `Apptividad.Ozono.RPA.UI.exe.config` del paquete, de modo que la misma copia sirve para cualquier cliente y ambiente.
+
+| Archivo | Cuándo se usa | Qué hace |
+|---|---|---|
+| `@CloseIEAndRestartRPAShell.bat` | Cada día y al iniciar sesión, mediante la tarea programada; el supervisor externo también lo hace ejecutar a través de esa tarea. | Cierra el Shell y los navegadores, espera a que terminen, aplica una actualización pendiente de Edge, inicia el Shell sin mostrar sus argumentos y comprueba que el Shell y Edge queden en ejecución. Escribe una bitácora por día con el estado de la sesión de Windows. |
+| `@CloseRPAShellAndIE.bat` | Antes de un mantenimiento o una actualización. | Crea la marca de mantenimiento `RPA_EN_MANTENIMIENTO.txt` en la carpeta `Ozono.RPACacheFolder`, deshabilita la tarea programada si la cuenta puede modificarla y cierra el Shell de forma ordenada. |
+| `@ResumeRPAShell.bat` | Al terminar el mantenimiento. | Elimina la marca de mantenimiento, habilita la tarea programada y la ejecuta para volver a iniciar el Shell. |
+| `@ConfigureInternetOptions.bat` | Una vez, al instalar, solo donde algún RPA usa Internet Explorer. | Aplica la configuración de Opciones de Internet de la cuenta (`HKCU`). |
+
+Mientras exista la marca de mantenimiento, el BAT de reinicio termina sin cerrar ni iniciar nada, aunque lo ejecute la tarea programada o el supervisor externo. La marca, la reanudación y la separación de la configuración de Internet Explorer están disponibles desde la versión 3.1.0.2.
+
+**Resultado del BAT de reinicio.** El BAT termina con un código que el Programador de tareas muestra como resultado de la última ejecución:
+
+| Código | Significado |
+|---:|---|
+| 0 | El Shell y Edge quedaron en ejecución. |
+| 1 | No se encontró el archivo BAT en la carpeta del paquete (lo informa `cmd.exe`). |
+| 2 | Quedaron procesos sin cerrar y el Shell no se inició. |
+| 3 | El Shell no arrancó o terminó en sus primeros 5 segundos. |
+| 4 | Edge no quedó en ejecución en 180 segundos. |
+| 5 | Credenciales rechazadas (código 10 del Shell). |
+| 6 | Servicio de autenticación no disponible o límite de RPA activos (códigos 11 y 12 del Shell). |
+| 7 | Falla al abrir la sesión del Shell (código 13 del Shell). |
+| 8 | El Shell terminó con otro código antes de que Edge quedara estable. |
+| 9 | RPA en mantenimiento: existe la marca de `@CloseRPAShellAndIE.bat`. |
+| 10 | Otro reinicio tiene abierta la bitácora del día. |
+
+**Tarea programada `@RestartRPA`.** `TaskScheduler_RestartRPA.xml` define una ejecución diaria y otra un minuto después de que la cuenta del RPA inicia sesión. La tarea se ejecuta solo con la sesión de la cuenta iniciada y sin privilegios más altos (`LeastPrivilege`), porque un Shell iniciado con privilegios elevados no se puede cerrar después desde la tarea. Debe registrarse desde la sesión de la cuenta del RPA, sin privilegios de administrador, para que la cuenta sea dueña de la tarea y el BAT de detención pueda deshabilitarla. Antes de importarla se agrega la cuenta en el elemento `UserId` de `Principal` y del disparador de inicio de sesión, y se ajusta la ruta si el paquete no está en `C:\Apptividad\Runtime\RPADroid`.
+
+<a id="22-rendimiento-concurrencia-capacidad-y-escalabilidad"></a>
+
+## 22. Rendimiento, concurrencia, capacidad y escalabilidad
+
+### 22.1 Modelo de escalamiento
 
 ```mermaid
 flowchart LR
@@ -1345,9 +1578,10 @@ La capacidad crece agregando agentes, incrementando `MAX_SESSIONS` cuando el rob
 - Límites WCF/IIS/SQL.
 - Seguridad y licenciamiento de terceros.
 
-### 23.2 Polling, ancho de banda y métricas
+### 22.2 Polling, ancho de banda y métricas
 
 Hay polling del Shell hacia la cola y polling de `RegisterRPARequest` hacia el resultado. Un intervalo corto aumenta carga WCF/SQL; uno largo aumenta latencia.
+Desde la versión 3.1.0.1, cuando no hay solicitudes pendientes, `GetNextRPARequestActivity` espera los milisegundos del UDC `RPA_EMPTY_QUEUE_WAIT_MILLISECONDS` antes de volver a consultar la cola, lo que reduce el consumo de procesador del Shell en reposo. El heartbeat y la búsqueda de acciones del Command Center tienen intervalos propios (ver sección 18).
 
 La documentación propone, como referencia, 10/15 Mbps para procesos estándar y 20/30 Mbps o más cuando se transfieren archivos, escalando con concurrencia. Debe validarse con métricas reales.
 
@@ -1362,10 +1596,11 @@ Métricas recomendadas:
 - Tasa de clonación por expiración.
 - Tamaño y tiempo de attachments.
 
-<a id="24-sistemas-de-terceros-y-dependencias"></a>
-## 24. Sistemas de terceros y dependencias
+<a id="23-sistemas-de-terceros-y-dependencias"></a>
 
-### 24.1 Aplicaciones y plataformas que no pertenecen a Apptividad
+## 23. Sistemas de terceros y dependencias
+
+### 23.1 Aplicaciones y plataformas que no pertenecen a Apptividad
 
 | Sistema | Propietario/tipo | Interacción | Impacto |
 |---|---|---|---|
@@ -1382,7 +1617,7 @@ Métricas recomendadas:
 | FTP | Servidor externo/cliente | Transferencia de archivos. | Red, credenciales y seguridad. |
 | Sitios internos de clientes | Cliente | Procesos propios. | Disponibilidad y cambios externos. |
 
-### 24.2 Librerías de terceros observadas
+### 23.2 Librerías de terceros
 
 | Librería | Función |
 |---|---|
@@ -1399,7 +1634,7 @@ Métricas recomendadas:
 | Microsoft.Win32.TaskScheduler | Tareas programadas. |
 | DeathByCaptcha | Referencia heredada/alternativa de captcha. |
 
-### 24.3 Servicios internos indirectos
+### 23.3 Servicios internos indirectos
 
 - AuthenticationService y SecurityService.
 - BusinessService para UDC.
@@ -1408,10 +1643,11 @@ Métricas recomendadas:
 - DecaptchaService.
 - CrediQuick/TimeToYes BusinessProcessService.
 
-<a id="25-estandares-de-desarrollo-pruebas-y-liberacion"></a>
-## 25. Estándares de desarrollo, pruebas y liberación
+<a id="24-estandares-de-desarrollo-pruebas-y-liberacion"></a>
 
-### 25.1 Desarrollo
+## 24. Estándares de desarrollo, pruebas y liberación
+
+### 24.1 Desarrollo
 
 - Workflows desarrollados en Visual Studio dentro de la solución TimeToYes/Credit Quick.
 - Reutilizar una base existente y no duplicar funcionalidad.
@@ -1422,11 +1658,11 @@ Métricas recomendadas:
 - Selectores y constantes variables en UDC.
 - Respuesta XML y clonación documentadas.
 
-### 25.2 Pruebas
+### 24.2 Pruebas
 
-El estándar define una clase `NombreActivityTest`, `[TestClass]`, herencia de `BaseTestingActivity`, métodos `[TestMethod]` y uso del constructor `internal`. El proyecto de pruebas no fue incluido, por lo que no se verificó cobertura ni ejecución.
+El estándar define una clase `NombreActivityTest`, `[TestClass]`, herencia de `BaseTestingActivity`, métodos `[TestMethod]` y uso del constructor `internal`.
 
-### 25.3 Liberación
+### 24.3 Liberación
 
 - Code review.
 - Compilación/publicación Jenkins.
@@ -1437,37 +1673,39 @@ El estándar define una clase `NombreActivityTest`, `[TestClass]`, herencia de `
 - Validar versión del Shell.
 - Smoke test de login, conexión, driver, workflow y resultado.
 
-<a id="26-flujos-de-referencia-incluidos-en-el-paquete"></a>
-## 26. Flujos de referencia incluidos en el paquete
+<a id="25-flujos-de-referencia-incluidos-en-el-paquete"></a>
 
-### 26.1 SUGEF_CIC
+## 25. Flujos de referencia incluidos en el paquete
+
+### 25.1 SUGEF_CIC
 
 Ejemplo más completo del patrón moderno. Incluye entradas `SUGEF_CIC_AUTORIZAR` y `SUGEF_CIC_CONSULTAR`, un `Main` común y subworkflows para Init, GetWork, KeepAlive, Process, consultar padrón, incluir autorización, generar reporte, validar sesión expirada y operar GAUDI.
 
-### 26.2 VERIFICATE_BUREAU
+### 25.2 VERIFICATE_BUREAU
 
 Automatiza el SVI del Tribunal Electoral de Panamá: abre sitio, gestiona certificado/autenticación, consulta identidad, extrae información y retorna resultado. Requiere certificados raíz, intermedio y personal, además de conectividad específica.
 
-### 26.3 ETAX_CONSULTA_CONTRIBUYENTE
+### 25.3 ETAX_CONSULTA_CONTRIBUYENTE
 
 Usa máquina de estados, navegador persistente y captcha aprovisionado. `Process.xaml` combina UDC, carga de datos, click, validación, extracción y actualización del captcha.
 
-### 26.4 EMAIL_ALERT
+### 25.4 EMAIL_ALERT
 
 Consulta buzones, interpreta mensajes, ejecuta sentencias TTY, actualiza XML/UDC, envía notificaciones y persiste resultados.
 
-### 26.5 DOWNLOAD_FILES
+### 25.5 DOWNLOAD_FILES
 
 Busca documentos en directorios, clasifica por regex, separa PDF, crea attachments y análisis TTY, copia archivos y notifica por correo.
 
-### 26.6 Workflows heredados
+### 25.6 Workflows heredados
 
 `CICAutorizacionWF`, `Consulta_CIC_SUGEF`, `Consulta_CIC_SUGEFLogin`, `Consulta_CIC_SUGEFKeepAlive` y `VerificateWF` representan generaciones previas o alternativas. Deben distinguirse del patrón State Machine actual.
 
-<a id="27-runbook-de-soporte-y-diagnostico"></a>
-## 27. Runbook de soporte y diagnóstico
+<a id="26-runbook-de-soporte-y-diagnostico"></a>
 
-### 27.1 Datos mínimos del incidente
+## 26. Runbook de soporte y diagnóstico
+
+### 26.1 Datos mínimos del incidente
 
 - Cliente, ambiente y hora exacta.
 - IdService.
@@ -1479,7 +1717,7 @@ Busca documentos en directorios, clasifica por regex, separa PDF, crea attachmen
 - XML request/result sanitizado.
 - Estado de Edge, driver, certificado/GAUDI y red.
 
-### 27.2 Árbol de diagnóstico
+### 26.2 Árbol de diagnóstico
 
 ```mermaid
 flowchart TD
@@ -1502,7 +1740,7 @@ flowchart TD
     I -- Sí --> J[Validar contenido y continuidad]
 ```
 
-### 27.3 Checklist por capa
+### 26.3 Checklist por capa
 
 | Capa | Validaciones |
 |---|---|
@@ -1515,7 +1753,7 @@ flowchart TD
 | Externo | Sitio, VPN, certificado, GAUDI, captcha, correo o FTP. |
 | Resultado | XML, éxito, mensajes, attachments y consumo TTY. |
 
-### 27.4 Síntomas frecuentes
+### 26.4 Síntomas frecuentes
 
 | Síntoma | Causas probables | Primera acción |
 |---|---|---|
@@ -1527,11 +1765,17 @@ flowchart TD
 | Resultado vacío | Mapeo `_RPA_RESPONSE`, selector o extracción. | Revisar HTML y UDC. |
 | Attachments faltantes | Tipo, extensión, tamaño, ruta o modelo. | Validar request y helper. |
 | Correo no enviado | SMTP, TLS, credenciales, puerto o frecuencia. | Probar configuración. |
+| El Shell no vuelve a iniciarse | Marca de mantenimiento presente (resultado 9 de la tarea) o tarea deshabilitada. | Ejecutar `@ResumeRPAShell.bat` si el mantenimiento terminó. |
+| La tarea de reinicio termina con 5, 6 o 7 | Credenciales rechazadas, servicio de autenticación no disponible, límite de RPA activos o falla al abrir la sesión del Shell. | Revisar la línea `ExitCode=` del log del Shell. |
+| El Command Center marca detenido un Shell activo | Heartbeat más lento que `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` más `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN`. | Revisar los UDC del heartbeat y la red. |
+| Una acción remota queda en `WARNING` | Se agotaron los intentos de `RPA_MONITOR_ROOM_ACTION_RETRY`. | Revisar el motivo en `EXTENDEDPROPERTY` de la acción. |
+| El Shell se reinicia solo | Supervisor externo: el Shell terminó sin cierre ordenado o dejó de actualizar su latido. | Revisar `RPASupervisor.log` y el log del Shell. |
 
-<a id="28-riesgos-deuda-tecnica-y-vacios-documentales"></a>
-## 28. Riesgos, deuda técnica y vacíos documentales
+<a id="27-riesgos-y-deuda-tecnica"></a>
 
-### 28.1 Riesgos técnicos
+## 27. Riesgos y deuda técnica
+
+### 27.1 Riesgos técnicos
 
 - **Tecnologías maduras/legadas:** .NET Framework, WCF, WinForms y Thread.Abort.
 - **Complejidad de concurrencia:** BackgroundWorker, Thread, Task, COM y UI.
@@ -1540,22 +1784,13 @@ flowchart TD
 - **Configuración distribuida:** UDC, perfil, config, BAT, DB y sitio.
 - **Polling síncrono prolongado:** consumo de threads/conexiones.
 - **Detalle de excepciones:** posible exposición interna.
-- **Paquetes sin metadatos de build:** no hay csproj, lockfiles ni SBOM.
-- **Cobertura no verificable:** TestingActivities no incluidos.
 - **Compatibilidad heredada:** referencias IE/MSHTML pueden confundir.
+- **Recuperación desactivada por defecto:** `SHELL_REBOOT_AFTER_CANCELLATION` y `SHELL_SUPERVISOR_ACTIVITY` deben habilitarse por servicio; sin ellos, una instancia detenida espera al reinicio diario.
+- **Dependencia de la tarea programada:** el supervisor externo y la reanudación delegan el reinicio en `@RestartRPA`; si la tarea no existe o la cuenta no puede modificarla, el reinicio o la detención quedan incompletos.
+- **Sesión de Windows:** el Shell necesita una sesión iniciada; `KEEP_ACTIVE_WINDOWS_SESSION` no evita que una política cierre una sesión desconectada.
 
-### 28.2 Hallazgos de consistencia
+### 27.2 Mejoras arquitectónicas recomendadas
 
-- El código contiene 31 WebActivities y 37 UtilsActivities.
-- `EnqueueProvisioningCaptchaActivity.cs` está en WebActivities, pero declara namespace UtilsActivities.
-- Dos archivos poseen un espacio antes de `.cs`, afectando convenciones/tooling.
-- Conviven nombres históricos de navegador e implementación Selenium Edge.
-- El mecanismo de timeout de `BaseActivity.ExecuteActivityWithTask` debe revisarse porque llamadas de espera aparecen comentadas.
-
-### 28.3 Mejoras arquitectónicas recomendadas
-
-- Arquitectura versionada junto al código y catálogo automático de assemblies/XAML.
-- Incluir `.sln`, `.csproj`, versiones, SBOM y hashes.
 - Centralizar secretos y eliminarlos de UDC/logs.
 - Migrar gradualmente a APIs asincrónicas y evitar llamadas WCF bloqueadas durante todo el proceso.
 - Formalizar cola con lease, visibilidad, retry y dead-letter.
@@ -1568,6 +1803,7 @@ flowchart TD
 - Métricas estructuradas y correlación distribuida.
 
 <a id="a-catalogo-de-operaciones-wcf"></a>
+
 ## A. Catálogo de operaciones WCF
 
 | Categoría | Operación | Retorno | Parámetros |
@@ -1601,6 +1837,7 @@ flowchart TD
 | Histórico, paginación y administración de cola | `GetRPARunningHistorical` | `RPARunningHistoricalResponse` | `RPARunningHistoricalRequest pRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAById` | `RPARunningResponse` | `RPAInfoRequest pRPAInfoRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorDetail` | `RPAMonitorResponse` | `RPAMonitorRequest pRPAMonitorRequest` |
+| Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomActionsLast` | `RPAMonitorRoomActionsResponse` | `—` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomActionsResponse` | `RPAMonitorRoomActionsResponse` | `RPAMonitorRoomActionsRequest vRPAMonitorRoomActionsRequest` |
 | Monitoreo, heartbeat y control remoto | `GetRPAMonitorRoomRPAShellResponse` | `RPAMonitorRoomRPAShellResponse` | `string Status` |
 | Monitoreo, heartbeat y control remoto | `GetRPARunning` | `RPARunningResponse` | `—` |
@@ -1615,6 +1852,7 @@ flowchart TD
 | Versionado de RPADroid Shell | `UpdateRPAShellVersion` | `RPAShellVersionResponse` | `RPAShellVersionRequest pRequest` |
 
 <a id="b-catalogo-de-procedimientos-almacenados"></a>
+
 ## B. Catálogo de procedimientos almacenados
 
 Los propósitos se infieren del nombre y del contexto de llamada; deben validarse contra el SQL oficial.
@@ -1625,15 +1863,16 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | Catálogo y estado de agentes | `RPA_BYID_GET` | Obtiene un agente por identificador. |
 | Catálogo y estado de agentes | `RPA_BYKEY_GET` | Obtiene entidad RPA por clave. |
 | Histórico, consulta y métricas | `RPA_GET_HISTORICAL` | Consulta histórico de agentes. |
-| Solicitudes y procesamiento | `RPA_INSERT` | Registra entidad/agente RPA. |
+| Solicitudes y procesamiento | `RPA_INSERT` | Registra entidad/agente RPA. No reactiva los estados finales `CLOSED` y `STOPPED`; solo vuelve a `RUNNING` una fila cerrada por inactividad cuando la misma instancia consulta la cola. |
 | Solicitudes y procesamiento | `RPA_ISPROCESSING` | Determina si un request continúa procesándose. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GETBYSTATUS` | Obtiene acciones por estado. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GETBYSTATUS` | Obtiene acciones por estado; registra `ATTENDEDDATE` en la primera búsqueda y `COMPLETEDDATE` al caducar la acción. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GET_LAST` | Obtiene, en modo de solo lectura, la última acción de cada usuario, equipo e `IdService` de las últimas horas, con su estado (`PENDING`, `COMPLETED` o `EXPIRED`). |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_GET_HISTORICAL` | Consulta histórico de acciones. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_INSERT` | Registra acción remota. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_UPDATESTATUS` | Actualiza estado de acción. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET` | Consulta heartbeats/Shells. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_INSERT` | Registra acción remota y devuelve solo la fila insertada. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_ACTIONS_UPDATESTATUS` | Actualiza estado de acción; registra `COMPLETEDDATE` al completarla o al terminarla con `WARNING`. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET` | Consulta heartbeats/Shells; marca `STOPPED` los Shells con heartbeat vencido según `RPA_MONITOR_ROOM_HEARTBEAT_TIMEOUT` y `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN`. |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_HISTORICAL` | Consulta histórico de heartbeats. |
-| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION` | Pagina Shells. |
+| Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_GET_PAGINATION` | Pagina Shells con el mismo criterio de caducidad que `RPA_MONITOR_ROOM_RPASHELL_GET`. |
 | Monitoreo y Command Center | `RPA_MONITOR_ROOM_RPASHELL_INSERT` | Inserta heartbeat/diagnóstico. |
 | Solicitudes y procesamiento | `RPA_PROCESSING_CLOSING` | Cierra procesamiento. |
 | Histórico, consulta y métricas | `RPA_REQUEST_COUNT_BY_SERVICEID` | Cuenta requests por servicio/estado. |
@@ -1649,10 +1888,10 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | Resultados | `RPA_RESULT_CLONE` | Clona resultado previo. |
 | Resultados | `RPA_RESULT_GET` | Obtiene resultado. |
 | Resultados | `RPA_RESULT_INSERT` | Inserta resultado. |
-| Catálogo y estado de agentes | `RPA_RUNNING_LIST_GET` | Lista agentes activos. |
+| Catálogo y estado de agentes | `RPA_RUNNING_LIST_GET` | Lista agentes activos sin reactivar los estados `CLOSED` y `STOPPED`. |
 | Versionado | `RPA_SHELL_VERSION_CHECK` | Valida versión disponible/activa. |
 | Versionado | `RPA_SHELL_VERSION_GET` | Obtiene detalle de versión. |
-| Versionado | `RPA_SHELL_VERSION_GET_PAGINATION` | Pagina versiones. |
+| Versionado | `RPA_SHELL_VERSION_GET_PAGINATION` | Pagina versiones sin devolver el contenido de los instaladores; el binario se descarga por `ROWID`. |
 | Versionado | `RPA_SHELL_VERSION_INSERT` | Registra paquete/versión. |
 | Versionado | `RPA_SHELL_VERSION_UPDATE` | Actualiza estado/metadatos de versión. |
 | Catálogo y estado de agentes | `RPA_STATUSBYNAME_UPDATE` | Actualiza estado por nombre. |
@@ -1663,6 +1902,7 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | Catálogo y estado de agentes | `RPA_WFS_BY_ROLES_GET` | Obtiene servicios permitidos por roles. |
 
 <a id="c-inventario-de-workflows-xaml"></a>
+
 ## C. Inventario de workflows XAML
 
 | Archivo | Clase XAML | Argumentos | Estados | Activities/subworkflows frecuentes | Líneas |
@@ -1711,8 +1951,19 @@ Los propósitos se infieren del nombre y del contexto de llamada; deben validars
 | `Apptividad.TimeToYes.RPAWorkFlows/SUGEF_CIC/SUGEF_CIC_CONSULTAR.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.SUGEF_CIC.SUGEF_CIC_CONSULTAR` | `rpaMessage: InArgument(aodr:RPAMessage)` | — | `Main` (1) | 10650 |
 | `Apptividad.TimeToYes.RPAWorkFlows/VerificateKeepAlive.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.VerificateKeepAlive` | `rpaMessage: InArgument(aodr:RPAMessage)`<br>`webModel: InArgument(aodr:RPAWebModel)` | — | `ClickElementActivity` (3), `LoadUrlActivity` (2), `SetValueToElementActivity` (2), `WaitUntilConditionActivity` (1) | 419 |
 | `Apptividad.TimeToYes.RPAWorkFlows/VerificateWF.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.VerificateWF` | `rpaMessage: InArgument(aodr:RPAMessage)` | — | `GetValueFromUDCActivity` (30), `ValidateRegexMatchWithHTMLActivity` (8), `ClickElementActivity` (7), `WaitUntilConditionActivity` (5), `ExtractDataActivity` (4), `SetValueToElementActivity` (4), `LoadUrlActivity` (3), `PersistActivity` (2) | 4731 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/ConfigWebBrowserEdge.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.ConfigWebBrowserEdge` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`InIsAllowDownloads: InArgument(x:String)`<br>`InUrlWebSite: InArgument(x:String)`<br>`InDownloadsPath: InArgument(x:String)`<br>`InIsBlockPopUp: InArgument(x:String)` | — | `ClickElementWithoutLoadingActivity` (4), `SetValueToElementActivity` (4), `LoadUrlActivity` (3), `GetAutomationElementByConditionsActivity` (2), `ClickElementByAttributeValueActivity` (1), `SetElementValueActivity` (1), `ClickElementActivity` (1) | 754 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/Init.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.Init` | `InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`OutWorkflowErrorMessage: OutArgument(x:String)`<br>`InTypeWebModelOPTIONAL: InArgument(x:String)`<br>`InEnableEdgeConfigOPTIONAL: InArgument(x:String)`<br>`InIsAllowDownloadsOPTIONAL: InArgument(x:String)`<br>`InUrlWebSiteOPTIONAL: InArgument(x:String)`<br>`InDownloadsPathOPTIONAL: InArgument(x:String)`<br>`InIsBlockPopUpOPTIONAL: InArgument(x:String)`<br>`InPostJavaScriptExecutionOPTIONAL: InArgument(x:String)` | — | `InitWebBrowser` (1), `LoadUrlBase` (1) | 3170 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/InitWebBrowser.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.InitWebBrowser` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`OutWorkflowErrorMessage: OutArgument(x:String)`<br>`InTypeWebModelOPTIONAL: InArgument(x:String)`<br>`InEnableEdgeConfigOPTIONAL: InArgument(x:String)`<br>`InIsAllowDownloadsOPTIONAL: InArgument(x:String)`<br>`InUrlWebSiteOPTIONAL: InArgument(x:String)`<br>`InDownloadsPathOPTIONAL: InArgument(x:String)`<br>`InIsBlockPopUpOPTIONAL: InArgument(x:String)` | — | `Recovery` (2), `GetValueFromUDCActivity` (1), `InitializeWebForm` (1), `ValidateMaxRetry` (1), `ConfigWebBrowserEdge` (1) | 1746 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/LoadUrlBase.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.LoadUrlBase` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InRegexToValidateExpiredSessionOPTIONAL: InArgument(x:String)`<br>`InPostJavaScriptExecutionOPTIONAL: InArgument(x:String)` | — | `LoadUrlActivity` (2), `ValidateRegexMatchWithHTMLActivity` (1), `ValidateWebSite` (1), `ValidateMaxRetry` (1), `Recovery` (1) | 1953 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/Recovery.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.Recovery` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`InException: InArgument(s:Exception)`<br>`InHandleAdditionalExceptions: InArgument(x:String)`<br>`InSourceOPTIONAL: InArgument(x:String)` | — | `DelayActivity` (12) | 822 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/ResolveCaptcha.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.ResolveCaptcha` | `InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InOutRpaMessage: InArgument(aodr:RPAMessage)`<br>`InOutWebModel: InArgument(aodr:RPAWebModel)` | — | `ValidateRegexMatchWithHTMLActivity` (2), `SetValueToUDCActivity` (2), `WaitUntilConditionActivity` (1), `ResolveCaptchaActivity` (1), `WaitUntilCaptchaResolvedActivity` (1) | 514 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/SetStatus.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.SetStatus` | `InIsDoInsertRPAInfo: InArgument(x:Boolean)`<br>`InIsGoBackToHome: InArgument(x:Boolean)`<br>`InIsValidateBeforeInsertRPAInfo: InArgument(x:Boolean)`<br>`InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`InOutWorkflowErrorMessage: InOutArgument(x:String)`<br>`InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InRegexToValidateExpiredSessionOPTIONAL: InArgument(x:String)` | — | `PersistActivity` (2), `InsertRPAInfoActivity` (2), `LoadUrlBase` (1) | 2273 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/ValidateMaxRetry.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.ValidateMaxRetry` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InMaxRetryNumber: InArgument(x:Int32)`<br>`InOutRetryCounter: InOutArgument(x:Int32)`<br>`OutContinueTrying: OutArgument(x:Boolean)` | — | — | 226 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/ValidateWebSite.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.ValidateWebSite` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`OutWorkflowErrorMessage: OutArgument(x:String)`<br>`InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InBaseElementIdOPTIONAL: InArgument(x:String)`<br>`InRegexToValidateOPTIONAL: InArgument(x:String)`<br>`InUrlRetryOPTIONAL: InArgument(x:String)`<br>`InRegexToValidateExpiredSessionOPTIONAL: InArgument(x:String)` | — | `WaitUntilConditionActivity` (2), `ValidateRegexMatchWithHTMLActivity` (2), `LoadUrlActivity` (2), `ValidateMaxRetry` (1), `Recovery` (1) | 1597 |
+| `Apptividad.TimeToYes.RPAWorkFlows.Utils/ValidatingAfterClick.xaml` | `Apptividad.TimeToYes.RPAWorkFlows.Utils.ValidatingAfterClick` | `InOutRpaMessage: InOutArgument(aodr:RPAMessage)`<br>`InOutWebModel: InOutArgument(aodr:RPAWebModel)`<br>`InRPAConstants: InArgument(scg:Dictionary(x:String, x:String))`<br>`InConfigValidateRegexOPTIONAL: InArgument(scg:Dictionary(x:String, x:String))`<br>`InRegexToValidateSuccess: InArgument(x:String)`<br>`InRegexToValidateError: InArgument(x:String)`<br>`InRegexToWaitListOPTIONAL: InArgument(scg:List(x:String))`<br>`OutIsContinueAfterWait: OutArgument(x:Boolean)`<br>`OutRegexMatchResultSuccess: OutArgument(x:String)`<br>`OutRegexMatchResultError: OutArgument(x:String)` | — | `ValidateRegexMatchWithHTMLActivity` (2), `WaitUntilConditionActivity` (1), `ValidateMaxRetry` (1) | 1236 |
 
 <a id="d-catalogo-completo-de-activities"></a>
+
 ## D. Catálogo completo de Activities
 
 Los argumentos son los declarados directamente por cada clase. Además heredan argumentos y comportamiento de su BaseActivity.

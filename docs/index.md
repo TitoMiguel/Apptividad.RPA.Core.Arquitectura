@@ -43,4 +43,4 @@ framework **Diátaxis** (según el propósito del lector):
 - **02 · Referencia** — información técnica precisa y consultable: persistencia y cola, UDC, operaciones WCF, procedimientos almacenados, workflows y Activities.
 - **03 · Operaciones** — guías y runbooks: monitoreo, recuperación ante errores, despliegue, rendimiento y soporte.
 
-El contenido proviene del documento canónico `Apptividad.Ozono.RPA.Core.Arquitectura.md`, verificado contra el código y la base de datos.
+El contenido proviene del documento canónico `Apptividad.Ozono.RPA.Core.Arquitectura.md`.

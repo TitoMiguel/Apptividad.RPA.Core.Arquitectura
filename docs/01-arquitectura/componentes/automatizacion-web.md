@@ -13,7 +13,7 @@ tags: [componente, edge, captcha, gaudi, certificado]
 
 ### Modos de navegador
 
-| Modo | Evidencia | Estado |
+| Modo | Componentes | Estado |
 |---|---|---|
 | Selenium Edge | `OpenQA.Selenium`, `WebDriver`, helpers Selenium y EdgeDriver | Mecanismo principal actual. |
 | IE/MSHTML/SHDocVw | `mshtml`, `Interop.SHDocVw`, helpers y BAT heredados | Compatibilidad histórica. |
@@ -26,7 +26,27 @@ tags: [componente, edge, captcha, gaudi, certificado]
 3. Reintentar y distinguir errores de driver.
 4. Al limpiar: `Quit`, `Dispose`, liberar COM y eliminar procesos residuales.
 
-El changelog confirma actualización automática de EdgeDriver y una fuente alternativa administrada. La versión mayor del driver debe coincidir con la versión mayor de Edge.
+El RPADroid Shell actualiza EdgeDriver de forma automática y dispone de una fuente alternativa administrada. La versión mayor del driver debe coincidir con la versión mayor de Edge.
+
+### Fallas al abrir Edge
+
+Desde la versión 3.1.0.2, una falla al abrir Edge no deja la instancia detenida en un mensaje. El helper `RPAHelperBrowserSelenium` la trata así:
+
+1. **Reintento único ante una falla pasajera.** Solo se reintenta cuando el error puede ser momentáneo: el navegador se cerró durante el arranque («Chrome instance exited») o el controlador no logró crear la sesión («session not created»). La incompatibilidad de versiones entre Edge y EdgeDriver es permanente y no se reintenta, aunque también contenga «session not created».
+2. **Liberación del controlador.** Si el intento falla, se cierran la sesión y el servicio de EdgeDriver, y con ellos el navegador que hubiera alcanzado a abrir, para no dejar procesos del controlador con el puerto o el perfil ocupados.
+3. **Versiones en el error.** El mensaje incluye la versión de Edge, la de EdgeDriver y si Edge tiene una actualización descargada pendiente de aplicar. Edge señala esa actualización con el archivo `new_msedge.exe` junto a `msedge.exe`, el mismo criterio que usa el BAT de reinicio antes de iniciar el Shell.
+4. **Alerta que se cierra sola.** La alerta del error no es modal y se cierra después de los segundos indicados en el UDC `EDGE_ALERT_AUTO_CLOSE_SECONDS`. Si el UDC no está disponible, se usa el parámetro `EdgeAlertAutoCloseSeconds` del archivo de configuración y, en último caso, 60 segundos. El valor 0 omite la alerta y solo registra el error; los valores válidos van de 5 a 600.
+
+### Carga de páginas y esperas
+
+Tres UDC permiten ajustar cómo EdgeDriver espera la carga de una página: `EDGE_DRIVER_PAGE_LOAD_STRATEGY` (`Normal`, `Eager` o `None`), `EDGE_DRIVER_PAGE_LOAD_TIMEOUT_SECONDS` y `EDGE_DRIVER_SCRIPT_TIMEOUT_SECONDS`. Con sus valores predeterminados (vacío y 0), el driver conserva su comportamiento habitual. El helper `RPAHelperBrowserSelenium` los aplica al crear el navegador mediante `SetPageLoadStrategy` y `SetDriverTimeouts`.
+
+Dos parámetros del archivo de configuración reducen el trabajo de las esperas sin cambiar su duración total:
+
+- `WebBrowser.WaitPollingMilliseconds` (100 ms de forma predeterminada) es el intervalo con el que `WaitWebBrowser` revisa si la página está lista; el tiempo máximo sigue definido en segundos por la actividad.
+- `WebBrowser.EventSessionMilliseconds` (15 ms de forma predeterminada) es la pausa que `RPAUtils.ApplicationDoEvents` intercala entre los ciclos de eventos de la interfaz, para que una espera no procese eventos sin pausa ni consuma procesador de forma continua.
+
+**Validación del sitio (`ValidateWebSite.xaml`).** Este subworkflow compartido del Core comprueba, después de cada evento (por ejemplo, un clic o la carga de una URL), que el sitio no muestre un error conocido. Usa `WaitUntilConditionActivity` para buscar en el HTML la expresión regular `WEBSITE_SERVER_ERROR` durante los segundos de `WAITING_SECONDS`, neutraliza las alertas de JavaScript con el script `DISABLE_JAVASCRIPT_ALERT` y, ante un error, reintenta cargando `URL_BASE` las veces indicadas en el valor C de `WAITING_SECONDS`. El mensaje del sitio se informa con la frase `WEBSITE_MESSAGE`. Todos estos parámetros pertenecen al paquete UDC de cada RPA (`[SERVICIO]_RPA_DEF`). Con el parámetro opcional `COMPLETE_WHEN_NO_MATCH` del paquete UDC del RPA (`[SERVICIO]_RPA_DEF`) en `TRUE`, la validación termina en cuanto la primera lectura del HTML no contiene ninguna de esas expresiones, en lugar de esperar todo el tiempo configurado; sin el parámetro, o en `FALSE`, conserva el comportamiento habitual. El subworkflow ya no repite la validación con `ValidateRegexMatchWithHTMLActivity` después de cargar la URL, porque `WaitUntilConditionActivity` cubre esa comprobación.
 
 ### Interacción con el DOM
 
@@ -36,7 +56,7 @@ El changelog confirma actualización automática de EdgeDriver y una fuente alte
 - Selección de checkbox.
 - Extracción de tablas, imágenes, HTML, XML y regex.
 - JavaScript antes y después de la Activity.
-- Control de alertas, popups, campos dinámicos y título.
+- Control de alertas, popups, campos dinámicos y título. El cierre automático de alertas de JavaScript se controla con el UDC `CLOSE_JAVASCRIPT_ALERT`; con `SKIP_CLOSE_JAVASCRIPT_ALERT` habilitado, se omite en las cinco activities que solo leen el DOM (`ExtractDataActivity`, `GetElementValueActivity`, `ValidateElementActivity`, `ValidateRegexMatchWithHTMLActivity` y `WaitUntilConditionActivity`), porque por su implementación no pueden abrir alertas. Cada activity lo indica con la propiedad `IsPopupCloseRequired` de `BaseWebActivity`.
 - Validación del documento y del sitio.
 
 ### Cambios externos y robustez
@@ -93,10 +113,10 @@ La capacitación describe un patrón de una máquina por usuario y por certifica
 
 ### Automatización y PIN
 
-- `LoadUrlAndCertificateSelectionActivity` carga URL y automatiza selección de certificado.
+- `LoadUrlAndCertificateSelectionActivity` carga URL y automatiza selección de certificado. Desde la versión 3.1.0.2, valida los datos del certificado (nombre y PIN) sin abrir mensajes modales: si faltan, registra el error y la instancia no queda detenida esperando a una persona. La búsqueda de la ventana de selección con UI Automation se cancela ante cualquier salida de la actividad, de modo que la ventana no queda abierta.
 - `AuthenticateDigitalSignatureActivity` opera GAUDI con UI Automation.
 - `UpdateWebCertificatePINActivity` actualiza el PIN cuando está permitido.
 - `SignFileActivity` firma PDF con certificado.
 - Subworkflows GAUDI validan conexión, autenticación y estado.
 
-El changelog indica validación de cifrado de `RPA_WEBCERTIFICATE_PIN`: texto plano genera alerta, cifrado permite inicio y ausencia se trata como opcional.
+El RPADroid Shell valida el cifrado de `RPA_WEBCERTIFICATE_PIN`: el texto plano genera una alerta, el valor cifrado permite el inicio y la ausencia del valor se trata como opcional.

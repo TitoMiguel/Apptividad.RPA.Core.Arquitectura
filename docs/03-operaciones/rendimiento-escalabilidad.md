@@ -36,6 +36,8 @@ La capacidad crece agregando agentes, incrementando `MAX_SESSIONS` cuando el rob
 
 Hay polling del Shell hacia la cola y polling de `RegisterRPARequest` hacia el resultado. Un intervalo corto aumenta carga WCF/SQL; uno largo aumenta latencia.
 
+Desde la versión 3.1.0.1, cuando no hay solicitudes pendientes, `GetNextRPARequestActivity` espera los milisegundos del UDC `RPA_EMPTY_QUEUE_WAIT_MILLISECONDS` antes de volver a consultar la cola, lo que reduce el consumo de procesador del Shell en reposo. El heartbeat y la búsqueda de acciones del Command Center tienen intervalos propios (ver [Monitoreo y Command Center](/03-operaciones/monitoreo-command-center)).
+
 La documentación propone, como referencia, 10/15 Mbps para procesos estándar y 20/30 Mbps o más cuando se transfieren archivos, escalando con concurrencia. Debe validarse con métricas reales.
 
 Métricas recomendadas:
