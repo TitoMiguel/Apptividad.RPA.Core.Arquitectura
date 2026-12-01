@@ -67,14 +67,14 @@ El reinicio diario lo ejecuta la tarea programada `@RestartRPA` (ver la sección
 | Componente | Requisito/estado |
 |---|---|
 | Sistema operativo | Windows 10 o superior; factibilidad documentada en Windows Server 2025. |
-| Runtime | .NET Framework 4.8 / CLR 4.x para la versión documentada 3.0.3.6. |
+| Runtime | .NET Framework 4.8 / CLR 4.x en las versiones 3.0.3.6 y 3.1.0.2. |
 | Navegador | Microsoft Edge Chromium de 64 bits. |
 | Driver | Misma versión mayor que Edge. |
 | Hardware base | 4 núcleos ~3.5 GHz, 8 GB RAM y SSD 120 GB por una instancia. |
 | Red | Servicios Apptividad, sitio objetivo, driver, SMTP/IMAP y VPN cuando aplique. |
 | Sesión | Sesión Windows interactiva para UI Automation, certificado y navegador. |
 
-El `ChangeLog.txt` del Shell registra las versiones de RPADroid hasta la 3.1.0.2: la 3.1.0.1 incorpora las mejoras del RPA Command Center y la 3.1.0.2, la estabilidad del inicio, la recuperación automática y la supervisión. Las versiones 3.0.3.8 y 3.0.3.6 siguen identificadas en instalaciones existentes.
+El `ChangeLog.txt` del Shell registra las versiones de RPADroid hasta la 3.1.0.2: la 3.1.0.1 incorpora las mejoras del RPA Command Center y la 3.1.0.2, la estabilidad del inicio, la recuperación automática y la supervisión. Las versiones 3.0.3.8 y 3.0.3.6 siguen identificadas en instalaciones existentes. Las versiones publicadas desde 2025, sus notas de cambio y las versiones asociadas a cada cliente están en el [historial de versiones](/02-referencia/historial-versiones).
 
 ### Reinicio, detención y reanudación del RPADroid Shell
 

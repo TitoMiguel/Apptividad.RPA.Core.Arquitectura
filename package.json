@@ -9,7 +9,8 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "lint:md": "markdownlint-cli2 \"docs/**/*.md\" \"README.md\"",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "sync:canonico": "node scripts/sincronizar-documento-canonico.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4",

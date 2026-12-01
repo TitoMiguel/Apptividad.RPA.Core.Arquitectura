@@ -1,11 +1,11 @@
 ---
 title: Documentación de Arquitectura del Core RPA
-description: Sitio técnico de la arquitectura del Core RPA de Apptividad, organizado con el Modelo C4 y el framework Diátaxis.
+description: Arquitectura técnica del Core RPA de Apptividad.
 layout: home
 hero:
   name: Core RPA de Apptividad
   text: Arquitectura técnica
-  tagline: Orquestación TimeToYes → RPA → TimeToYes, documentada con el Modelo C4 y Diátaxis.
+  tagline: Orquestación TimeToYes → RPA → TimeToYes.
   actions:
     - theme: brand
       text: Empezar por la arquitectura
@@ -30,17 +30,12 @@ features:
     details: Monitoreo, recuperación, despliegue y diagnóstico de soporte.
     link: /03-operaciones/
   - title: Diagramas
-    details: Todos los diagramas en Markdown + Mermaid, con su explicación.
+    details: Diagramas de contexto, contenedores, flujo y estados, con su explicación.
     link: /01-arquitectura/diagramas/
 ---
 
-## Cómo está organizado este sitio
-
-La documentación se estructura según el **Modelo C4** (de lo general a lo específico) y el
-framework **Diátaxis** (según el propósito del lector):
+## Contenido
 
 - **01 · Arquitectura** — visión general, contexto del sistema, contenedores, componentes y el flujo end-to-end. Incluye los diagramas y los registros de decisiones (ADR).
 - **02 · Referencia** — información técnica precisa y consultable: persistencia y cola, UDC, operaciones WCF, procedimientos almacenados, workflows y Activities.
 - **03 · Operaciones** — guías y runbooks: monitoreo, recuperación ante errores, despliegue, rendimiento y soporte.
-
-El contenido proviene del documento canónico `Apptividad.Ozono.RPA.Core.Arquitectura.md`.

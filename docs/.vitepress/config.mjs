@@ -1,15 +1,14 @@
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
-export default withMermaid({
+const vConfiguracion = withMermaid({
   title: 'Arquitectura Core RPA',
-  description: 'Documentación técnica del Core RPA de Apptividad (Modelo C4 + Diátaxis).',
+  description: 'Arquitectura técnica del Core RPA de Apptividad.',
   lang: 'es-CR',
   // Ruta base para GitHub Pages de proyecto: https://titomiguel.github.io/Apptividad.RPA.Core.Arquitectura/
   base: '/Apptividad.RPA.Core.Arquitectura/',
   srcDir: '.',
   cleanUrls: true,
   ignoreDeadLinks: false,
-  lastUpdated: true,
   themeConfig: {
     outline: { level: [2, 3], label: 'En esta página' },
     search: { provider: 'local' },
@@ -62,7 +61,8 @@ export default withMermaid({
           { text: 'Operaciones WCF', link: '/02-referencia/operaciones-wcf' },
           { text: 'Procedimientos almacenados', link: '/02-referencia/procedimientos-almacenados' },
           { text: 'Workflows XAML', link: '/02-referencia/workflows-xaml' },
-          { text: 'Catálogo de Activities', link: '/02-referencia/catalogo-activities' }
+          { text: 'Catálogo de Activities', link: '/02-referencia/catalogo-activities' },
+          { text: 'Historial de versiones', link: '/02-referencia/historial-versiones' }
         ]
       },
       {
@@ -84,9 +84,15 @@ export default withMermaid({
     ],
     docFooter: { prev: 'Anterior', next: 'Siguiente' },
     footer: {
-      message: 'Documentación técnica interna del Core RPA de Apptividad.',
-      copyright: 'Fuente canónica: Apptividad.Ozono.RPA.Core.Arquitectura.md'
+      message: 'Documentación técnica interna del Core RPA de Apptividad.'
     }
   },
   mermaid: {}
 })
+
+// vitepress-plugin-mermaid 2.0.17 agrega 'debug' a optimizeDeps.include. Mermaid 11 ya no depende de 'debug' y ningún
+// módulo del sitio lo importa, por lo que Vite no puede resolverlo y muestra «Failed to resolve dependency: debug».
+// Se retira solo esa entrada; las demás del complemento se conservan.
+vConfiguracion.vite.optimizeDeps.include = vConfiguracion.vite.optimizeDeps.include.filter((pDependencia) => pDependencia !== 'debug')
+
+export default vConfiguracion

@@ -154,7 +154,7 @@ La ubicación de cada componente puede variar por cliente. La arquitectura funci
 | Microsoft Edge | Microsoft | Navegador Selenium. | Actualizaciones afectan driver/selectores. |
 | Edge WebDriver | Microsoft | Puente WebDriver. | Debe alinearse con Edge. |
 | SQL Server | Microsoft | Persistencia y SP. | Disponibilidad/rendimiento críticos. |
-| IIS/WAS | Microsoft; hosting inferido | Alojamiento de `.svc`. | Bindings, timeouts y AppPool. |
+| IIS/WAS | Microsoft | Alojamiento de `.svc`. | Bindings, timeouts y AppPool. |
 | Agente GAUDI | Banco Central de Costa Rica | Autenticación/firma digital. | Aplicación, tarjeta, lector y sesión. |
 | CIC/SUGEF | SUGEF/entidades regulatorias | Autorizaciones y reportes. | Cambios externos pueden detener robots. |
 | SVI Tribunal Electoral Panamá | Tribunal Electoral | Validación de identidad. | Certificados, acceso y restricciones. |

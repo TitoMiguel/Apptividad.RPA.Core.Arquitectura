@@ -13,7 +13,7 @@ tags: [referencia, sql, procedimientos]
 
 Los propósitos se infieren del nombre y del contexto de llamada; deben validarse contra el SQL oficial.
 
-| Categoría | Procedimiento | Propósito inferido |
+| Categoría | Procedimiento | Propósito |
 |---|---|---|
 | Monitoreo y Command Center | `GET_RPA_MONITOR_DATA` | Obtiene información agregada de monitor. |
 | Catálogo y estado de agentes | `RPA_BYID_GET` | Obtiene un agente por identificador. |

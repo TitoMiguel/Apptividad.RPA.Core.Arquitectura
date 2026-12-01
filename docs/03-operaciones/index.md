@@ -1,6 +1,6 @@
 ---
 title: Operación
-description: Guías y runbooks para operar, monitorear y dar soporte al Core RPA (Diátaxis · Guías).
+description: Guías y runbooks para operar, monitorear y dar soporte al Core RPA.
 category: Guía
 c4Level: Operación
 position: 1

@@ -5,10 +5,10 @@ Informe de la actualización de la documentación oficial del Core RPA (`Apptivi
 | Campo | Contenido |
 |---|---|
 | Fecha de corte | 27-11-2026 |
-| Repositorio documentado | `E:\RPA\Apptividad.RPA.Core.Arquitectura` (rama de trabajo `github-pages`; el workflow publica el sitio con cada `push` a `master`) |
-| Documento canónico | `E:\RPA\Apptividad.Ozono\Apptividad.Ozono.RPA.UI\Apptividad.Ozono.RPA.Core.Arquitectura.md` y su copia `file/Apptividad.Ozono.RPA.Core.Arquitectura.md` |
-| Código fuente contrastado | `E:\RPA\Apptividad.Ozono`, rama `feature/Development/MERCANTIL-600`, que contiene todo `Development`; `E:\RPA\Apptividad.CrediQuick\Apptividad.TimeToYes.RPAWorkFlows.Utils` |
-| Base de datos contrastada | `E:\RPA\Apptividad.DataBase\2_Ozono_RPA\Core` y `2_Ozono_RPA\Customer\DAVIVIENDA\Data`, rama `feature/Apptividad/javier.galdamez` |
+| Repositorio documentado | `Apptividad.RPA.Core.Arquitectura` (rama de trabajo `github-pages`; el workflow publica el sitio con cada `push` a `master`) |
+| Documento canónico | `Apptividad.Ozono\Apptividad.Ozono.RPA.UI\Apptividad.Ozono.RPA.Core.Arquitectura.md` y su copia `file/Apptividad.Ozono.RPA.Core.Arquitectura.md` |
+| Código fuente contrastado | `Apptividad.Ozono`, rama `feature/Development/MERCANTIL-600`, que contiene todo `Development`; `Apptividad.CrediQuick\Apptividad.TimeToYes.RPAWorkFlows.Utils` |
+| Base de datos contrastada | `Apptividad.DataBase\2_Ozono_RPA\Core` y `2_Ozono_RPA\Customer\DAVIVIENDA\Data`, rama `feature/Apptividad/javier.galdamez` |
 | Estado | Actualización ejecutada y validada; las siete decisiones del usuario (P-01 a P-07) están aplicadas. Queda la confirmación de los cambios por parte del usuario (último apartado) |
 
 ## Dictamen
@@ -27,14 +27,14 @@ Las validaciones terminan sin errores: markdownlint en el sitio (0 errores) y en
 
 **Excluido.**
 
-- Los UDC `DOWNLOAD_FILES*` del proyecto `E:\RPA\@tests\BCR`, por indicación del usuario.
+- Los UDC `DOWNLOAD_FILES*` del proyecto `BCR`, por indicación del usuario.
 - Toda modificación de código fuente, workflows XAML, scripts de base de datos o configuración de clientes.
 
 ## Archivos y documentos revisados
 
 | Ámbito | Archivos |
 |---|---|
-| Instrucciones aplicadas | `auditoria.md`, `co1.md`, `estilo-redaccion.md`, `informe-tecnico.md`, `nomenclatura-mnemonica.md`, `ozono.md`, `rpa-diagnostico.md`, `time-to-automate.md`, `tty-rpa.md` y `tv.md`, en `E:\RPA\@claude\instrucciones` |
+| Instrucciones aplicadas | `auditoria.md`, `co1.md`, `estilo-redaccion.md`, `informe-tecnico.md`, `nomenclatura-mnemonica.md`, `ozono.md`, `rpa-diagnostico.md`, `time-to-automate.md`, `tty-rpa.md` y `tv.md`, en `@claude\instrucciones` |
 | Documentación oficial | Las 33 páginas de `docs/`, `docs/.vitepress/config.mjs`, `README.md`, `.markdownlint-cli2.jsonc`, `.lycheeignore`, `scripts/check-links.mjs`, `.github/workflows/rpa-arquitectura-pages.yml`, el documento canónico y su copia en `file/` |
 | Fuente MERCANTIL_Verificate | `Reporte_Implementado.md`, `Reporte_Implementacion.md`, `Reporte_Tecnico.md` y `Reporte_Auditoria.md` |
 | Fuente RPA_Command_Center | `Reporte_Implementado.md` y los respaldos SQL de `assistants\evidencias_sql` |
@@ -415,14 +415,197 @@ Al retirar la sección 2, las secciones 3 a 28 pasaron a ser 2 a 27, con sus sub
 | `Auditoria.md` | Completo |
 | Decisiones P-01 a P-07 | Aplicadas |
 
+## Auditoría del historial de versiones de los paquetes de RPADroid Shell
+
+### Dictamen del historial de versiones
+
+El historial de versiones de los paquetes de RPADroid Shell está integrado en las dos presentaciones oficiales: el anexo E del documento canónico y la página `docs/02-referencia/historial-versiones.md` del sitio. Contiene las 10 versiones publicadas entre el 2025-01-01 y el 2026-11-30 (de la 3.0.3.2 a la 3.1.0.2), sus 40 notas de cambio y los 16 registros de la hoja `Clientes`. Los datos coinciden con la fuente y las dos presentaciones tienen el mismo contenido. La auditoría encontró dos inconsistencias en la fuente y un defecto del generador, ya corregido; las inconsistencias de la fuente quedan en el plan de acción, porque la fuente no se modifica.
+
+### Objetivo y alcance del historial de versiones
+
+Incorporar, desde `RPADroid Shell Releases And Change Log.xlsx`, las versiones publicadas desde 2025 (hoja `Versiones`) y las versiones asociadas a cada cliente (hoja `Clientes`), sin inventar ni completar datos, en el Markdown oficial y en el sitio dinámico, con el mismo contenido en ambos.
+
+### Fuente revisada
+
+| Hoja | Contenido revisado | Uso |
+|---|---|---|
+| `Versiones` | 324 filas, 96 versiones de la 2.0.0.0 (2018-12-19) a la 3.1.0.2 (2026-11-27), 252 rangos de celdas combinadas. Columnas: versión, fecha, ruta, tipo, ámbito, descripción, UDC y guía de implementación | Fuente del historial; período desde 2025-01-01 |
+| `Clientes` | 16 filas de 11 clientes; 6 rangos combinados (número y cliente) | Versiones por cliente |
+| `Tipo Versión` | `NEW` y `BUG` con su descripción | Definición de los tipos de nota |
+| `Lista Ámbito` | 21 ámbitos válidos | Contraste de los ámbitos de las notas |
+| `SUGEF`, `VERIFICATE` | Hojas auxiliares fuera del alcance del pedido | No se usan |
+
+Contraste adicional: `Apptividad.Ozono.RPA.UI\ChangeLog.txt` (las 10 versiones del período, con la misma cantidad de notas en 3.1.0.2, 3.1.0.1, 3.0.3.8 y 3.0.3.7) y `Properties\AssemblyInfo.cs` (versión 3.1.0.2).
+
+### Implementación del historial de versiones
+
+| Elemento | Ubicación | Cambio |
+|---|---|---|
+| Anexo E | `file/Apptividad.Ozono.RPA.Core.Arquitectura.md` y su copia `Apptividad.Ozono\Apptividad.Ozono.RPA.UI\Apptividad.Ozono.RPA.Core.Arquitectura.md` | Nuevo anexo «E. Historial de versiones de los paquetes de RPADroid Shell», con E.1 Resumen de versiones, E.2 Notas de cada versión, E.3 Versiones por cliente, E.4 Limitaciones de la fuente y E.5 Actualización; entrada en la tabla de contenido y enlace desde la sección 21.3 |
+| Página del sitio | `docs/02-referencia/historial-versiones.md` | Página nueva en Referencia, con el mismo contenido generado |
+| Navegación | `docs/.vitepress/config.mjs`, `docs/02-referencia/index.md`, `docs/03-operaciones/despliegue-actualizacion.md` | Entrada en el menú lateral y en el índice de Referencia; enlace desde Despliegue y actualización |
+| Generador | `scripts/generar_historial_versiones.py` | Lee el Excel y escribe el mismo contenido entre los marcadores `historial-versiones:inicio` y `historial-versiones:fin` de las dos presentaciones; conserva CRLF o LF; valida la entrada antes de escribir |
+| README | `README.md` | Describe el generador y la copia del documento canónico a `Apptividad.Ozono.RPA.UI` |
+
+Decisiones de presentación: la columna «Ruta» no se publica, porque contiene rutas internas de la red de Apptividad y el documento canónico omite esas rutas por seguridad. Las tres descripciones combinadas entre `CIC_AUTORIZACIONES` y `CONSULTA_CIC_SUGEF` (3.0.3.9, 3.0.3.4 y 3.0.3.3) se presentan como una nota con ambos ámbitos, como en la fuente. Los saltos de línea de las descripciones se convierten en `<br>` y las viñetas `*` en `•`, sin cambiar el texto. La numeración E.1 a E.5 sigue la de los anexos existentes (D.1, D.2…) y solo aparece en el documento canónico.
+
+### Hallazgos del historial de versiones
+
+| ID | Prioridad | Categoría | Hallazgo | Estado |
+|---|---|---|---|---|
+| H-24 | Alta | Inconsistencia | La nota 3 de la versión 3.1.0.2, en el Excel y en `ChangeLog.txt`, dice que para reanudar el RPA «se habilita de nuevo la tarea». El paquete y la sección 21.4 del documento canónico reanudan con la marca de mantenimiento `RPA_EN_MANTENIMIENTO.txt` y `@ResumeRPAShell.bat`. Las notas tampoco mencionan `@TaskScheduler_RestartRPA_Install.bat` ni `@README.txt`, agregados al código fuente el 30-11-2026 y todavía no incluidos en un paquete | Comprobado; publicado tal como está en la fuente; plan de acción |
+| H-25 | Alta | Inconsistencia | La hoja `Clientes` registra la 3.0.3.9 como «versión liberada» en todas sus filas, aunque la hoja `Versiones` registra la 3.1.0.1 y la 3.1.0.2 como posteriores. La fuente no permite saber si la hoja no se actualizó o si «liberada» significa otra cosa | Comprobado; publicado como limitación en E.4; plan de acción |
+| H-26 | Alta | Defecto (corregido) | El generador, sin validaciones, escribió la sección con una fecha mal formada (`2025/01/01`, 4 versiones) y con un período sin versiones (`2027-01-01`, 0 versiones). Se detectó con las pruebas negativas y se restauró con la regeneración normal (hash idéntico al previo) | Corregido: valida la fecha, el archivo, las hojas y que haya versiones antes de escribir; las tres pruebas terminan con el código 1 sin modificar archivos |
+| H-27 | Media | Defecto de datos | El cliente SBCR tiene dos números en la hoja `Clientes` (9 y 10), uno por servicio RPA; los demás clientes con varios servicios usan un solo número combinado | Comprobado; publicado como limitación en E.4; plan de acción |
+| H-28 | Baja | Defecto de datos | La nota de `DOWNLOAD_FILES` de la versión 3.0.3.3 dice «RPA DOWNLOADS_FILES»; el ámbito y el IdService son `DOWNLOAD_FILES` | Comprobado; publicado corregido |
+| H-29 | Media | Impracticabilidad | Las dos copias oficiales del documento canónico se igualan con una copia manual después de generar el historial. Si se omite, divergen | Observación; documentado en el README; plan de acción |
+| H-30 | Baja | Observación | La hoja `Versiones` fecha la 3.1.0.2 el 2026-11-27, y un paquete 3.1.0.2 se instaló en QA el 20-11-2026. La fuente no indica si la fecha es la de publicación de la base o la del último paquete | Observación sin defecto demostrado; publicado tal como está en la fuente |
+
+No se encontraron elementos meramente decorativos ni complejidad excesiva: el generador tiene una función por responsabilidad (lectura de cada hoja, formato y escritura), y las limitaciones de E.4 se calculan de los datos para que se actualicen con la fuente.
+
+### Matriz de criterios de aceptación del historial de versiones
+
+| Criterio (instrucción de la tarea) | Estado | Evidencia |
+|---|---|---|
+| La fuente es el Excel indicado | Cumplido | El generador lee solo ese archivo; E.5 lo declara como única fuente |
+| Todas las versiones desde 2025 | Cumplido | Recorrido independiente de la hoja: 10 versiones con fecha desde 2025-01-01; las mismas 10 en el resumen, con sus fechas |
+| Hojas `Versiones` y `Clientes` representadas | Cumplido | 40 de 40 descripciones con todas sus líneas; 13 de 13 filas de servicios con sus tres valores, y las 3 filas de clientes sin servicios |
+| Relaciones versión y cliente reales; publicada frente a asociada | Cumplido | E.3 copia la hoja `Clientes` sin deducir versiones; la introducción distingue «versión publicada» de «versión asociada a un cliente» |
+| Markdown y sitio consistentes | Cumplido | Bloques idénticos sin contar niveles ni numeración; copias del documento canónico con el mismo hash |
+| Integración sin alterar otras secciones | Cumplido | `git diff`: solo la tabla de contenido, una oración de la sección 21.3, el anexo E, el menú, el índice de Referencia y una oración de Despliegue |
+| Sin duplicar lo ya documentado | Cumplido | La sección 21.3 y Despliegue enlazan al historial en lugar de repetirlo |
+| Sin contenido de auditoría en la documentación oficial | Cumplido | El anexo y la página solo contienen datos de la fuente y sus limitaciones; los hallazgos están en este documento |
+| Mantenible desde el Excel | Cumplido | Regeneración idempotente (mismo hash); README con el procedimiento |
+| Sitio dinámico presenta la sección | Cumplido | `npm run docs:build` correcto; HTML con 12 tablas, 10 anclas de versión y sus 10 enlaces, sin marcadores visibles |
+
+### Evidencias de validación del historial de versiones
+
+| Prueba | Resultado |
+|---|---|
+| `npm run lint:md` y markdownlint del documento canónico | 0 errores |
+| `npm run check:links` | 37 enlaces internos, 0 rotos |
+| `npm run docs:build` | Construcción completa en 43.8s |
+| Positiva: regeneración con la fuente vigente | Contenido idéntico (mismo hash) |
+| Positiva: período 2026 y vuelta al período 2025 | 4 versiones y 29 notas; luego, contenido idéntico al original |
+| Negativa: fecha `2025/01/01` | Código 1, «no tiene el formato aaaa-mm-dd», sin cambios |
+| Negativa: Excel inexistente | Código 1, «No existe el archivo», sin cambios |
+| Negativa: período `2027-01-01` sin versiones | Código 1, «No hay versiones», sin cambios |
+| Rutas internas en la documentación | Ninguna (`192.168` y `DroidsTEST` ausentes) |
+| Finales de línea | CRLF conservado en los archivos modificados |
+
+### Riesgos residuales del historial de versiones
+
+- La calidad del historial depende del Excel: H-24, H-25, H-27 y H-28 se corrigen en la fuente y luego se regenera.
+- Si se edita el anexo a mano, la siguiente generación reemplaza el cambio; E.5 advierte que la sección no se edita a mano.
+- La revisión visual en el navegador no se hizo; la construcción y el HTML generado sí se comprobaron.
+
+## Auditoría de la depuración documental, la copia automática y VitePress
+
+### Dictamen de la depuración
+
+La documentación oficial (documento canónico y sitio) ya no contiene texto sobre la procedencia, la generación, el formato, la organización metodológica, el mantenimiento ni la auditoría de la propia documentación. El anexo E presenta el historial de versiones sin la fuente, sin limitaciones y sin instrucciones de actualización. La copia del documento canónico hacia `Apptividad.Ozono` está automatizada y verificada por hash. El aviso de `debug` en VitePress tenía una causa comprobada y quedó corregido. La revisión visual de los diagramas en un navegador sigue pendiente.
+
+### Archivos revisados
+
+Todo el repositorio `Apptividad.RPA.Core.Arquitectura`: el documento canónico completo (anexos A a E), las 33 páginas de `docs/` (portada, índices, arquitectura, componentes, ADR, diagramas, referencia y operación), `docs/.vitepress/config.mjs`, `package.json`, `package-lock.json`, `README.md`, `scripts/` y el workflow de GitHub Pages. La revisión fue semántica: se leyó cada texto que se refiere a la documentación, su formato, sus fuentes o su organización, y se distinguió del contenido técnico que usa palabras similares (por ejemplo, Excel en `BaseExcelActivity` o «sitio» en la validación de sitios web).
+
+### Criterio aplicado
+
+| Contenido | Destino |
+|---|---|
+| Arquitectura, componentes, configuración, comportamiento, integración y operación del Core RPA | Se conserva en la documentación oficial |
+| Procedencia, fuentes, formato, metodología de organización, mantenimiento, generación y sincronización de la documentación | `README.md` |
+| Evidencias, calificativos de certeza, limitaciones de las fuentes, decisiones, correcciones y seguimiento | Este documento |
+
+### Contenido retirado de la documentación oficial y su destino
+
+| Ubicación | Contenido retirado | Destino |
+|---|---|---|
+| Anexo E y página Historial de versiones | Referencias al archivo Excel y a las hojas `Versiones`, `Clientes` y `Tipo Versión`; aviso sobre la columna «Ruta»; columna «N.º en la fuente» (ahora «N.º»); «Sin servicios registrados en la fuente» (ahora «Sin servicios RPA registrados») | README, «Generar el historial de versiones» |
+| Anexo E y página | E.4 «Limitaciones de la fuente» | Este documento, «Limitaciones vigentes de la fuente» |
+| Anexo E y página | E.5 «Actualización» (generación con el script) | README, «Generar el historial de versiones» |
+| Anexo E y página | Marcadores `<!-- historial-versiones:inicio/fin -->` y fecha de generación en el período | Retirados: el generador reemplaza el anexo entre su título y la conclusión, y el período termina en la última versión publicada |
+| Documento canónico, encabezado | «Formato: Markdown estándar con diagramas Mermaid» | README (ya lo indicaba) |
+| Documento canónico, encabezado | «Tratamiento de seguridad: se omiten o generalizan…» | README, «Convenciones» |
+| Documento canónico, nota de nomenclatura | «la documentación interna utiliza…» y «En este documento…» | Reformulada: define WWF y WF sin hablar de la documentación |
+| Documento canónico 21.3 y Despliegue | «para la versión documentada 3.0.3.6» | Reformulada: «en las versiones 3.0.3.6 y 3.1.0.2» (`TargetFrameworkVersion` v4.8 comprobado en el RPA Droid Shell y el supervisor 3.1.0.2) |
+| Documento canónico 23 y Contexto del sistema | «hosting inferido» | Calificativo retirado; nivel de certeza registrado aquí: el alojamiento en IIS/WAS se dedujo de los `.svc`, sin configuración de IIS a la vista |
+| Documento canónico anexo B y Procedimientos almacenados | Columna «Propósito inferido» | Columna «Propósito»; el propósito de cada procedimiento se dedujo de su nombre y de su uso en el código |
+| ADR-0002 | «(observada en la implementación)» y «Evidencia: transiciones confirmadas en `ConsultaCCSS_SM\Main.xaml` y en el documento de diseño de robots» | Este documento: la decisión se comprobó en `ConsultaCCSS_SM\Main.xaml` y en el documento de diseño de robots |
+| Portada del sitio | Organización con el Modelo C4 y Diátaxis, «documentada con…», «Todos los diagramas en Markdown + Mermaid» y «El contenido proviene del documento canónico» | README (ya describe C4, Diátaxis, Mermaid y el documento canónico) |
+| Catálogo de diagramas | Diagramas en Markdown + Mermaid «para que se mantengan junto al contenido» | README, «Convenciones» (ya lo indicaba) |
+| Índices de Referencia y Operación | Categorías de Diátaxis | README |
+| `config.mjs` | Descripción con la metodología, pie «Fuente canónica: …» y fecha de última modificación de cada página (`lastUpdated`) | README describe el documento canónico; la fecha de modificación es información de mantenimiento y se retira |
+
+Se conservan, por ser contenido de arquitectura: los niveles C4 como vistas de la arquitectura (contexto, contenedores, componentes), el resumen ejecutivo, la conclusión y la referencia de la sección 21.3 al anexo E.
+
+### Limitaciones vigentes de la fuente del historial
+
+- En las versiones 3.0.3.9, 3.0.3.4 y 3.0.3.3, una misma descripción está combinada para `CIC_AUTORIZACIONES` y `CONSULTA_CIC_SUGEF`; se publica como una nota con ambos ámbitos.
+- BACPAN, GRUPOTRT y SBPAN no tienen servicios ni versiones registrados.
+- La nota de `DOWNLOAD_FILES` de la versión 3.0.3.3 dice «RPA DOWNLOADS_FILES» (H-28).
+
+### Seguimiento de los hallazgos del historial
+
+| ID | Estado al 01-12-2026 |
+|---|---|
+| H-24 | Cerrado por decisión del usuario: la nota de reanudación de la 3.1.0.2 se conserva sin cambios. Se comprobó que sigue intacta en el anexo E y en la página |
+| H-25 | Resuelto en la fuente: la «versión liberada» de todos los servicios es la 3.1.0.2 |
+| H-26 | Resuelto (01-12-2026); las validaciones del generador se volvieron a probar después del cambio del generador |
+| H-27 | Resuelto en la fuente: SBCR tiene un solo número |
+| H-28 | Resuelto en la fuente (01-12-2026): la nota de la 3.0.3.3 usa `DOWNLOAD_FILES`; regenerar el historial no produce cambios y las dos copias del documento canónico siguen idénticas |
+| H-29 | Resuelto: `npm run sync:canonico` |
+| H-30 | Observación sin cambios |
+
+Cambios de la fuente al 01-12-2026: la hoja `Clientes` pasa de 16 a 17 registros (DAVICR agrega `DOWNLOAD_FILES`), BANESCOPAN usa la 3.1.0.2 y todas las versiones liberadas son la 3.1.0.2. La hoja `Versiones` no cambió en el período.
+
+### Copia automática del documento canónico
+
+| Requisito | Implementación | Prueba y resultado |
+|---|---|---|
+| Valida que exista el origen | `existsSync` y `isFile` | Origen inexistente: código 1, «no existe el archivo de origen» |
+| Valida el destino | Carpeta de destino existente | Carpeta inexistente: código 1, «no existe la carpeta de destino» |
+| Compara contenidos y evita escrituras innecesarias | SHA-256 de origen y destino | Iguales: «SIN CAMBIOS», fecha de modificación del destino sin cambios |
+| Copia cuando hay diferencias | Copia byte a byte | Diferencias reales (depuración y línea de Runtime): «COPIADO» dos veces; hashes iguales |
+| Conserva codificación y finales de línea | Sin conversión de texto | Copia nueva con CRLF e idéntica por hash |
+| Verifica la copia | Hash del destino después de escribir | Igual al origen en todas las copias |
+| Informa el resultado y falla con código distinto de cero | Mensajes «COPIADO», «SIN CAMBIOS» y «ERROR»; código 1 | Comprobado en los seis casos |
+| Evita una escritura parcial | Archivo temporal en la carpeta de destino y renombre | Destino de solo lectura: código 1 (`EPERM`), destino intacto por hash y sin archivos temporales |
+| No invierte el sentido | Origen fijo en `file/`; rechaza origen igual a destino | Origen igual a destino: código 1 |
+
+Decisión técnica: el proceso es un comando local (`npm run sync:canonico`, Node.js sin dependencias nuevas), no un paso del workflow de GitHub Pages, porque el workflow no tiene acceso al repositorio `Apptividad.Ozono`.
+
+### Diagnóstico y corrección del aviso de VitePress
+
+| Comprobación | Resultado |
+|---|---|
+| Reproducción | Servidor de desarrollo con la caché de dependencias vacía y solicitudes a la portada, a Historial de versiones y a Diagramas: «Failed to resolve dependency: debug, present in 'optimizeDeps.include'» en la salida de error; las páginas responden 200. Es una advertencia de optimización, no un error que impida usar el servidor |
+| Origen de la entrada | `vitepress-plugin-mermaid@2.0.17` (`withMermaid`) agrega a `vite.optimizeDeps.include`: `@braintree/sanitize-url`, `dayjs`, `debug`, `cytoscape-cose-bilkent` y `cytoscape` |
+| ¿Se necesita `debug`? | No: `mermaid@11.17.2` no lo declara entre sus dependencias, ningún archivo de mermaid, cytoscape, cytoscape-cose-bilkent, dayjs ni @braintree lo importa, `npm ls debug` está vacío y `package-lock.json` no lo contiene |
+| Causa | El complemento incluye una dependencia que mermaid 11 dejó de usar |
+| Corrección | `config.mjs` retira solo `debug` de la lista que agrega el complemento y conserva las otras cuatro, con un comentario que explica la causa. No se instaló `debug` (sería una dependencia sin uso) ni se cambiaron versiones |
+| Validación | `npm ci --dry-run` sin conflictos entre `package.json` y `package-lock.json` (solo el aviso de aprobación de scripts de `esbuild`); `npm ls` sin errores; servidor de desarrollo con la caché vacía: sin el aviso y con las páginas en 200; `npm run docs:build` correcto |
+| Limitación | No se comprobó en un navegador que los diagramas Mermaid se dibujen; la carga del módulo de configuración de Mermaid respondió 200 |
+
+### Validación integral
+
+| Comprobación | Resultado |
+|---|---|
+| Residuos en la documentación oficial (hojas, Excel, limitaciones, E.4, E.5, marcadores, Diátaxis, «Fuente canónica», «documento canónico», «en la fuente», generador, sincronización, «inferido», «observada en», «versión documentada», «Markdown + Mermaid») | 0 apariciones en `docs/` y en el documento canónico |
+| Nota H-24 | Presente sin cambios en el anexo E y en la página |
+| Datos contra la fuente | 10 versiones con su fecha, 40 descripciones con todas sus líneas y 17 registros de clientes con número, cliente, servicio y versiones |
+| Anexo E frente a la página | Mismo contenido, sin contar niveles de título ni numeración |
+| Copias del documento canónico | Idénticas por SHA-256 |
+| Generador | Tres pruebas negativas con código 1 y sin cambios; regeneración idéntica |
+| `npm run lint:md` y markdownlint del documento canónico y de este documento | 0 errores |
+| `npm run check:links` | 37 enlaces internos, 0 rotos |
+| `npm run docs:build` | Correcto; página Historial de versiones con 12 tablas, 10 anclas y 10 enlaces, sin «Limitaciones» ni «Excel»; portada sin «Fuente canónica» |
+
 ## Pendientes por resolver y plan de acción
 
-No quedan decisiones abiertas. Quedan las acciones a cargo del usuario, porque los commits y los cambios en los repositorios de código y de base de datos los realiza una persona.
+Los pendientes de confirmar el historial de versiones (commit `a5ff0aa`), el valor de `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN` y los cambios del 28-11-2026 están resueltos. H-24, H-25, H-27, H-28 y H-29 están cerrados (ver «Seguimiento de los hallazgos del historial»). La depuración, la copia automática y la corrección de VitePress están confirmadas (commit `2cb3c70`), y el usuario comprobó el 01-12-2026 que los diagramas Mermaid y la página Historial de versiones se ven correctamente. Los commits los realiza una persona.
 
 | Pendiente | Responsable | Acción | Condición de cierre |
 |---|---|---|---|
-| Confirmar los cambios del repositorio de documentación | Usuario | Revisar y confirmar en `Apptividad.RPA.Core.Arquitectura` las 24 páginas modificadas del sitio, la eliminación de `docs/02-referencia/trazabilidad-fuentes.md`, el README, `config.mjs`, la copia de `file/` y este `Auditoria.md`. | Commit en la rama `github-pages` e integración en `master`; el workflow de publicación termina sin errores. |
-| Confirmar el documento canónico | Usuario y revisor humano | Confirmar `Apptividad.Ozono.RPA.UI\Apptividad.Ozono.RPA.Core.Arquitectura.md` en el repositorio de código, mediante Pull Request con aprobación humana. | Pull Request aprobado e integrado. |
-| Confirmar el valor de `RPA_MONITOR_ROOM_ACTION_EXTRA_MARGIN` (P-02) | Usuario | Confirmar en la rama `feature/Apptividad/javier.galdamez` de `Apptividad.DataBase` el script `Updates/2026/20261101_-_20261130_Sprint/010_UPDATE_SETTINGS_UDC_OZONO_RPA_CONFIG.sql`, que ya entrega 5, sin los dos scripts de `Customer/BCR/Data` (`DOWNLOAD_FILES`), que están fuera del alcance. | Commit con el script que entrega 5, la descripción «usa 40» y la línea 05 del historial. |
-| Revisión visual de los diagramas | Usuario | Ejecutar `npm run docs:dev` y revisar las páginas indicadas en «Validaciones que no pudieron ejecutarse». | Los diagramas se dibujan sin errores en el navegador. |
-| Documentación de la versión 3.1.0.2 tras integrar el Pull Request #297 | Responsable de la documentación del Core | Comparar el código integrado con las secciones marcadas como versión 3.1.0.2 y ajustar cualquier diferencia. | Las secciones coinciden con el código de `Development`. |
+| Confirmar la copia del documento canónico | Usuario y revisor humano | Confirmar `Apptividad.Ozono.RPA.UI\Apptividad.Ozono.RPA.Core.Arquitectura.md` (actualizada con `npm run sync:canonico`) mediante Pull Request con aprobación humana | Pull Request aprobado; hash igual al de `file/` |
+| Documentación de la versión 3.1.0.2 tras integrar el Pull Request #297 | Responsable de la documentación del Core | Comparar el código integrado con las secciones marcadas como versión 3.1.0.2; el Pull Request #297 sigue abierto al 01-12-2026 | Las secciones coinciden con el código de `Development` |

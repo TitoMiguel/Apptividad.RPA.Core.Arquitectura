@@ -1,6 +1,6 @@
 ---
 title: Diagramas
-description: Catálogo de diagramas de la arquitectura en Markdown + Mermaid, cada uno con su explicación.
+description: Catálogo de diagramas de la arquitectura, cada uno con su explicación.
 category: Explicación
 c4Level: General
 position: 5
@@ -8,9 +8,8 @@ tags: [diagramas, mermaid, c4]
 ---
 # Diagramas
 
-Todos los diagramas del sitio están en **Markdown + Mermaid** para que se mantengan junto al
-contenido y evolucionen con él. Esta página reúne los diagramas transversales; los específicos
-de cada sección aparecen dentro de su página correspondiente.
+Esta página reúne los diagramas transversales de la arquitectura; los específicos de cada tema
+aparecen dentro de su página correspondiente.
 
 ## Contexto del sistema
 
